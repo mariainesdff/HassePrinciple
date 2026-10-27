@@ -699,6 +699,18 @@ theorem natCast {a : ℚˣ} (ha : ∀ (d : ℚˣ) (_ : IsNegOneOrPrime d),
 
 namespace eventually_one
 
+/-- Away from 2, the local symbol of -1 and -1 is 1. -/
+lemma neg_one_neg_one_eq_one {p : Primes} (hp2 : p ≠ ⟨2, prime_two⟩) :
+    hilbertSym ((-1 : ℚ) : ℚ_[p]) ((-1 : ℚ)) = 1 := by
+  obtain ⟨p, hp⟩ := p
+  have hp2' : p ≠ 2 := fun h ↦ hp2 (Subtype.ext h)
+  have hfact : Fact (Nat.Prime p) := ⟨hp⟩
+  exact eq_one_of_valuation_zero hp2'
+    (IsNegOneOrPrime.valuation_ne_zero (Or.inl rfl))
+    (IsNegOneOrPrime.valuation_ne_zero (Or.inl rfl))
+    (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inl rfl))
+    (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inl rfl))
+
 /-- For all but finitely many primes, the Hilbert symbol of -1 and -1 is 1. -/
 theorem of_neg_one_of_neg_one :
     ∀ᶠ (p : Primes) in cofinite, hilbertSym ((-1 : ℚ) : ℚ_[p]) ((-1 : ℚ)) = 1 := by
@@ -707,11 +719,11 @@ theorem of_neg_one_of_neg_one :
   by_contra hcon
   have hp2 : p ≠ 2 := by contrapose hcon; aesop
   have hfact : Fact (Nat.Prime p) := ⟨hp⟩
-  exact hne (eq_one_of_valuation_zero hp2
+  exact eq_one_of_valuation_zero hp2'
     (IsNegOneOrPrime.valuation_ne_zero (Or.inl rfl))
-    (IsNegOneOrPrime.valuation_ne_zero (Or.inl rfl))
+    (IsNegOneOrPrime.valuation_ne_zero (Or.inr ⟨b, hb, rfl⟩))
     (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inl rfl))
-    (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inl rfl)))
+    (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inr ⟨b, hb, rfl, hpr⟩))
 
 /-- Fix b a prime. For all but finitely many primes, the Hilbert symbol of -1 and b is 1. -/
 theorem of_neg_one_of_prime {b : ℕ} (hb : Nat.Prime b) :
@@ -719,16 +731,14 @@ theorem of_neg_one_of_prime {b : ℕ} (hb : Nat.Prime b) :
   refine (Set.toFinite ({⟨2, prime_two⟩, ⟨b, hb⟩} : Set Primes)).subset ?_
   intro ⟨p, hp⟩ hne
   by_contra hcon
-  have hpr : p ≠ b := fun h ↦ hcon (by subst h; tauto)
-  have hp2 : p ≠ 2 := by
+  have hpb : (⟨p, hp⟩ : Primes) ≠ ⟨b, hb⟩ := by
+    intro hb'
+    exact hcon (Set.mem_insert_iff.mpr (Or.inr (Set.mem_singleton_iff.mpr hb')))
+  have hp2 : (⟨p, hp⟩ : Primes) ≠ ⟨2, prime_two⟩  := by
     intro h2
-    exact hcon (Set.mem_insert_iff.mpr (Or.inl (Subtype.ext h2)))
+    exact hcon (Set.mem_insert_iff.mpr (Or.inl (Set.mem_singleton_iff.mpr h2)))
   have hfact : Fact (Nat.Prime p) := ⟨hp⟩
-  exact hne (eq_one_of_valuation_zero hp2
-    (IsNegOneOrPrime.valuation_ne_zero (Or.inl rfl))
-    (IsNegOneOrPrime.valuation_ne_zero (Or.inr ⟨b, hb, rfl⟩))
-    (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inl rfl))
-    (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inr ⟨b, hb, rfl, hpr⟩)))
+  exact hne (neg_one_prime_eq_one hb hp2 hpb)
 
 /-- Given primes a and b, for all but finitely many primes, the Hilbert symbol of a and b is 1. -/
 theorem of_prime_of_prime {a b : ℕ} (ha : Nat.Prime a) (hb : Nat.Prime b) :
