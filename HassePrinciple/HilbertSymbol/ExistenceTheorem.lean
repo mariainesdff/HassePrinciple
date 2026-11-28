@@ -33,9 +33,8 @@ variable {I : Type*} {a : I → ℤ} (ha : ∀ i, a i ≠ 0) {ereal : I → ℤ}
 
 include ha in
 /-- The necessary conditions in the Existence Theorem are indeed necessary. -/
-private lemma necessary_cond (x : ℚˣ)
-    (h : ∀ i : I, hilbertSym (x : ℝ) (a i) = ereal i ∧
-      (∀ p : Primes, hilbertSym (x : ℚ_[p]) (a i) = ep i p)) :
+private lemma necessary_cond (x : ℚˣ) (h : ∀ i : I, hilbertSym (x : ℝ) (a i) = ereal i ∧
+    (∀ p : Primes, hilbertSym (x : ℚ_[p]) (a i) = ep i p)) :
     (∀ i : I, ∀ᶠ p : Primes in cofinite, ep i p = 1) ∧
       (∀ i : I, ereal i * (∏ᶠ p : Primes, ep i p) = 1) ∧
       (∃ xr : ℝ, ∀ i : I, hilbertSym xr (a i) = ereal i) ∧
@@ -48,8 +47,7 @@ private lemma necessary_cond (x : ℚˣ)
 
 include hep in
 /-- From ep i p = 1 or -1, we deduce that ep i p = -1 iff not ep i p = 1. -/
-private lemma ep_eq_neg_one_iff_not_one {i : I} {p : Primes} :
-    ep i p = -1 ↔ ¬ep i p = 1 :=
+private lemma ep_eq_neg_one_iff_not_one {i : I} {p : Primes} : ep i p = -1 ↔ ¬ep i p = 1 :=
   ⟨fun h ↦ by simp [h], fun h ↦ (hep i p).resolve_left h⟩
 
 include ha hep hone hprod in
@@ -228,19 +226,16 @@ private lemma isSquare_x
 
 include disjoint_ST in
 private lemma isSquare_x_of_p_mem_S {p : Primes} (hpS : p ∈ S a)
-    (hpq : p ≠ q hep hone disjoint_ST) :
-    IsSquare (x hep hone disjoint_ST : ℚ_[p]) := by
-  have ⟨b, hb⟩ :=
-    (isSquare_iff_exists_mul_self _).mp (isSquare_x hep hone disjoint_ST hpS hpq)
+    (hpq : p ≠ q hep hone disjoint_ST) : IsSquare (x hep hone disjoint_ST : ℚ_[p]) := by
+  have ⟨b, hb⟩ := (isSquare_iff_exists_mul_self _).mp (isSquare_x hep hone disjoint_ST hpS hpq)
   use b
-  simp only [x, cast_prod, mk0_mul, val_mul, val_mk0, Rat.cast_mul, Rat.cast_prod,
-    Rat.cast_natCast, ← PadicInt.coe_mul, ← hb]
+  simp only [x, cast_prod, mk0_mul, val_mul, val_mk0, Rat.cast_mul, Rat.cast_prod, Rat.cast_natCast,
+    ← PadicInt.coe_mul, ← hb]
   simp [← PadicInt.algebraMap_apply]
 
 include disjoint_ST in
 private lemma padicValRat_x_eq_one_of_p_mem_T {p : Primes} (pneq : p ≠ q hep hone disjoint_ST)
-    (hpT : p ∈ T hep hone) :
-    padicValRat p (x hep hone disjoint_ST).val = 1 := by
+    (hpT : p ∈ T hep hone) : padicValRat p (x hep hone disjoint_ST).val = 1 := by
   have q_prime := hilbertSym.q_prime hep hone disjoint_ST
   have : Fact (Nat.Prime (q hep hone disjoint_ST)) := ⟨q_prime⟩
   have hTp : T hep hone = (T hep hone \ {p}) ∪ {p} := by
@@ -260,8 +255,7 @@ private lemma padicValRat_x_eq_one_of_p_mem_T {p : Primes} (pneq : p ≠ q hep h
 
 include disjoint_ST in
 private lemma padicValRat_x_eq_zero_of_p_notMem_T {p : Primes} (pneq : p ≠ q hep hone disjoint_ST)
-    (hpT : p ∉ T hep hone) :
-    padicValRat p (x hep hone disjoint_ST).val = 0 := by
+    (hpT : p ∉ T hep hone) : padicValRat p (x hep hone disjoint_ST).val = 0 := by
   have q_prime := hilbertSym.q_prime hep hone disjoint_ST
   have : Fact (Nat.Prime (q hep hone disjoint_ST)) := ⟨q_prime⟩
   simp only [x, cast_prod, mk0_mul, val_mul, val_mk0]
@@ -312,18 +306,18 @@ private lemma existence_disjoint (infty_not_mem_T : ∀ i : I, ereal i = 1) :
         rw [← Int.cast_inj (α := ℚ), hej,
           padic_odd_eq hp2 (fun xp0 ↦ by simp [hilbertSym, xp0] at hxp) (by simp [ha])] at hxp
         simp only [Padic.valuation_intCast, is_unit_ai_of_p_notMem_S ha hpS, CharP.cast_eq_zero,
-          mul_zero, mul_ite, PadicInt.val_mkUnits, mul_one, ite_self, Int.negOnePow_zero,
-          val_one, Int.cast_one, zpow_zero, one_mul, Int.reduceNeg, Int.cast_neg,
-          zpow_eq_neg_one_iff₀] at hxp
+          mul_zero, mul_ite, reducePow, RingHom.toMonoidHom_eq_coe, mul_one, ite_self,
+          Int.negOnePow_zero, val_one, Int.cast_one, zpow_ofNat, pow_zero, one_mul, Int.reduceNeg,
+          Int.cast_neg, zpow_eq_neg_one_iff₀] at hxp
         exact hxp.2
       simp only [Padic.valuation_ratCast, val_x, Padic.valuation_intCast,
-        is_unit_ai_of_p_notMem_S ha hpS, CharP.cast_eq_zero, mul_zero, mul_ite,
-        PadicInt.val_mkUnits, mul_one, ite_self, Int.negOnePow_zero, val_one, Int.cast_one,
-        zpow_zero, zpow_one, one_mul, ← hxp, Int.cast_inj]
+        is_unit_ai_of_p_notMem_S ha hpS, CharP.cast_eq_zero, mul_zero, mul_ite, reducePow,
+        RingHom.toMonoidHom_eq_coe, mul_one, ite_self, Int.negOnePow_zero, val_one, Int.cast_one,
+        zpow_ofNat, pow_zero, pow_one, one_mul, ← hxp, Int.cast_inj]
       rw [← Int.cast_inj (α := ℚ), padic_odd_eq hp2 (fun xp0 ↦ by aesop) (by simp [ha])]
       simp only [Padic.valuation_intCast, is_unit_ai_of_p_notMem_S ha hpS, CharP.cast_eq_zero,
-        mul_zero, mul_ite, PadicInt.val_mkUnits, mul_one, ite_self, Int.negOnePow_zero,
-        val_one, Int.cast_one, zpow_zero, one_mul]
+        mul_zero, mul_ite, reducePow, RingHom.toMonoidHom_eq_coe, mul_one, ite_self,
+        Int.negOnePow_zero, val_one, Int.cast_one, zpow_ofNat, pow_zero, one_mul]
       rw [zpow_odd_one_or_neg_one_eq_self val_xp]
       simp only [Int.cast_inj, ← Int.cast_one (R := ℚ), ← Int.cast_neg]
       exact PadicInt.legendreSym.eq_one_or_neg_one (by simp)
@@ -355,7 +349,6 @@ include hereal in
 private lemma xr_ne_zero [Nonempty I] : xr hex ≠ 0 := by
   grind [hilbertSym, hereal (Classical.arbitrary I)]
 
-
 -- merged to mathlib
 variable {α : Type*} [Monoid α]
 
@@ -378,8 +371,7 @@ private noncomputable def F (S' : Finset Nat.Primes) :
     (continuous_prodMk.mpr ⟨continuous_fst, (map_continuous piUnits).comp continuous_snd⟩).comp
       ((Units.continuous_map continuous_fst).prodMk (Units.continuous_map continuous_snd))
   continuous_invFun := by
-    simp only [MulEquiv.toEquiv_eq_coe, Equiv.invFun_as_coe,
-      MulEquiv.coe_toEquiv_symm]
+    simp only [MulEquiv.toEquiv_eq_coe, Equiv.invFun_as_coe, MulEquiv.coe_toEquiv_symm]
     exact (Equiv.continuous_symm_iff _).mpr
       ((IsOpenMap.id.prodMap (piUnits (M := fun p : S' ↦ ℚ_[p])).isOpenMap).comp
         (ContinuousMulEquiv.prodUnits ℝ ((p : S') → ℚ_[p])).isOpenMap)
