@@ -60,7 +60,8 @@ lemma omega_eq_zero_or_one {u : (PadicInt 2)ˣ} : omega u = 0 ∨ omega u = 1 :=
 lemma omega_ne_zero_iff_eq_one {u : (PadicInt 2)ˣ} : ¬(omega u = 0) ↔ omega u = 1 := by grind
 
 /-- The units mod 8 are only 1, -1, 3 and -3. -/
-lemma units_mod8 (u : (ZMod (2 ^ 3))ˣ) : u = 1 ∨ u = -1 ∨
+--todo: move
+lemma _root_.ZMod.units_eight (u : (ZMod (2 ^ 3))ˣ) : u = 1 ∨ u = -1 ∨
     u = ⟨3, 3, by aesop, by aesop⟩ ∨ u = -⟨3, 3, by aesop, by aesop⟩ := by
   decide +revert
 
@@ -68,8 +69,8 @@ lemma units_mod8 (u : (ZMod (2 ^ 3))ˣ) : u = 1 ∨ u = -1 ∨
 lemma omega_hom_mod2 {u v : (PadicInt 2)ˣ} :
     (omega (u * v) : ZMod 2) = (omega u + omega v : ZMod 2) := by
   simp
-  rcases units_mod8 (Units.map (toZModPow 3).toMonoidHom u) with h
-  rcases units_mod8 (Units.map (toZModPow 3).toMonoidHom v) with h'
+  rcases ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom u) with h
+  rcases ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom v) with h'
   aesop
 
 /-- omega is 0 on squares. -/
@@ -385,32 +386,9 @@ end Real
 section Padic
 
 variable {p : ℕ} [hp : Fact (Nat.Prime p)] {a b a' b' : (ℚ_[p])}
+section odd
 
 open Padic PadicInt
-
---move to padics?
-/-- Every p-adic number is equal to its unit part times p to its valuation. -/
-lemma eq_unit_mul_pow_p {x : ℚ_[p]} (hx : x ≠ 0) :
-    x = (unitPart (Units.mk0 x hx)) * p ^ (valuation x) := by
-  simp [unitPart]
-  have : (p : ℚ_[p]) ^ x.valuation ≠ 0 := by
-    apply zpow_ne_zero
-    exact_mod_cast NeZero.out
-  field_simp [unitPart]
-
---Not sure if these two lemmas really deserve to be here but I've used them several times. Also
---p is not even relevant, it can be any number.
-lemma even_pow {x : ℤ} (hx : Even x) : (p : ℚ_[p]) ^ x = (p ^ (x / 2)) ^ 2 := by
-  nth_rw 1 [show x = (x / 2) * 2 by grind]
-  rw [zpow_mul]
-  exact_mod_cast rfl
-
-lemma odd_pow {x : ℤ} (hx : ¬ Even x) : (p : ℚ_[p]) ^ x = p * (p ^ ((x - 1) / 2)) ^ 2 := by
-  nth_rw 1 [show x = 1 + (((x - 1) / 2) * 2) by grind]
-  rw [zpow_add₀ NeZero.out, zpow_mul, zpow_one]
-  exact_mod_cast rfl
-
-section odd
 
 variable (hp2 : p ≠ 2) (ha : a ≠ 0) (hb : b ≠ 0)
 
@@ -452,13 +430,15 @@ end odd
 
 section two
 
+open Padic PadicInt
+
 variable {a b : (ℚ_[2])} (ha : a ≠ 0) (hb : b ≠ 0)
 
 --looking for a simpler proof of this
 private lemma four_times_unit (x : ℤ_[2]ˣ) : (toZModPow 3) 4 * (toZModPow 3) x.val = 4 := by
   have : (toZModPow 3) (4 : ℤ_[2]) = (4 : ZMod (2 ^ 3)) := map_natCast _ 4
   rw [this]
-  rcases units_mod8 (Units.map (toZModPow 3).toMonoidHom x) with h | h | h | h
+  rcases ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom x) with h | h | h | h
   all_goals
     have := congrArg (fun x : (ZMod (2 ^ 3))ˣ => (x : ZMod (2 ^ 3))) h
     simp only [Nat.reducePow, RingHom.toMonoidHom_eq_coe, Units.coe_map,
@@ -540,7 +520,7 @@ private lemma eq_one_of_five_mod8 (x y : ℤ_[2]ˣ)
 private lemma one_mod4
     (h : Units.map (toZModPow 2).toMonoidHom (unitPart (Units.mk0 a ha)) = 1) :
     hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[2]) (unitPart (Units.mk0 b hb)) = 1 := by
-  rcases units_mod8 (Units.map (toZModPow 3).toMonoidHom (unitPart (Units.mk0 a ha)))
+  rcases ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom (unitPart (Units.mk0 a ha)))
     with h1 | h1 | h1 | h1
   · exact eq_one_of_one_mod8 (unitPart (Units.mk0 a ha)) (unitPart (Units.mk0 b hb)) h1
   · exfalso
@@ -642,7 +622,7 @@ lemma two_adic_eq_mod :
       show 2 * ((x - x % 2) / 2) = ((x - x % 2) / 2) * 2 by omega, zpow_mul, ← zpow_ofNat]
   obtain ⟨s1, h1₀, h1⟩ := h a.valuation
   obtain ⟨s2, h2₀, h2⟩ := h b.valuation
-  nth_rw 1 [eq_unit_mul_pow_p ha, eq_unit_mul_pow_p hb]
+  nth_rw 1 [eq_unitPart_mul_p_pow_valuation ha, eq_unitPart_mul_p_pow_valuation hb]
   rw_mod_cast [h1, h2, ← mul_assoc, mul_left_square_eq h1₀, ← mul_assoc, mul_right_square_eq h2₀]
 
 lemma two_adic_eq_pow : Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) *
@@ -651,8 +631,7 @@ lemma two_adic_eq_pow : Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) *
       Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) *
       epsilon (unitPart (Units.mk0 b hb)) + a.valuation % 2 * omega (unitPart (Units.mk0 b hb)) +
       b.valuation % 2 * omega (unitPart (Units.mk0 a ha))) := by
-  rw [Int.negOnePow_eq_iff]
-  grind
+  grind [Int.negOnePow_eq_iff]
 
 /-- If `a`, `b` are nonzero in `ℚ_[2]`, then the Hilbert symbol `(a, b)₂` equals
 `(-1) ^ (ε(u_a)ε(u_b) + v(a)ω(u_b) + v(b)ω(u_a))`, where `u_a`, `u_b` are the unit parts of `a`, `b`
@@ -666,15 +645,12 @@ theorem two_adic_eq :
   by_cases ha' : a.valuation % 2 = 0
   · by_cases hb' : b.valuation % 2 = 0
     · simp [ha', hb', two_adic_case00 ha hb]
-    · simp only [EuclideanDomain.mod_eq_zero, Int.two_dvd_ne_zero] at hb'
-      rw [comm]
-      simp [ha', hb', omega, epsilon, two_adic_case10 hb ha]
+    · rw [comm]
+      simp [ha', Int.emod_two_ne_zero.mp hb', omega, epsilon, two_adic_case10 hb ha]
       grind
-  · simp only [EuclideanDomain.mod_eq_zero, Int.two_dvd_ne_zero] at ha'
-    by_cases hb' : b.valuation % 2 = 0
-    · simp [ha', hb', omega, two_adic_case10 ha hb]
-    · simp only [EuclideanDomain.mod_eq_zero, Int.two_dvd_ne_zero] at hb'
-      simp [ha', hb', omega, two_adic_case11 ha hb]
+  · by_cases hb' : b.valuation % 2 = 0
+    · simp [Int.emod_two_ne_zero.mp ha', hb', omega, two_adic_case10 ha hb]
+    · simp [Int.emod_two_ne_zero.mp ha', Int.emod_two_ne_zero.mp hb', omega, two_adic_case11 ha hb]
 
 end two
 

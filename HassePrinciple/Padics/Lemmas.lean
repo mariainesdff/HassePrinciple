@@ -38,6 +38,12 @@ such that `u = x(p^{-v(x)})` -/
 noncomputable def unitPart : ℤ_[p]ˣ :=
   PadicInt.mkUnits (norm_mul_pow_neg_valuation_eq_one (Units.ne_zero x))
 
+/-- Every nonzero `p`-adic number is equal to its unit part times `p` to its valuation. -/
+lemma eq_unitPart_mul_p_pow_valuation {x : ℚ_[p]} (hx : x ≠ 0) :
+    x = (unitPart (Units.mk0 x hx)) * p ^ (valuation x) := by
+  simp [unitPart]
+  field_simp [zpow_ne_zero _ NeZero.out]
+
 /-- The p-adic valuation of a p-adic unit in `Z_[p]` is 0 -/
 lemma valuation_units (a : ℤ_[p]ˣ) : (a : ℤ_[p]).valuation = 0 := by
   have h₁ : ‖(a : ℤ_[p])‖ = 1 := PadicInt.norm_units a
