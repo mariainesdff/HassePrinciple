@@ -6,10 +6,10 @@ Authors: Nirvana Coppola, María Inés de Frutos-Fernández
 module
 
 public import HassePrinciple.Padics.Lemmas
-public import HassePrinciple.Padics.Legendre
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
 public import Mathlib.NumberTheory.PrimeCounting
 public import Mathlib.NumberTheory.LSeries.PrimesInAP
+public import Mathlib.RingTheory.LocalRing.LegendreSymbol
 
 /-! # The Hilbert symbol -/
 
@@ -373,10 +373,13 @@ section Padic
 
 variable {p : ℕ} [hp : Fact (Nat.Prime p)] {a b a' b' : (ℚ_[p])}
 
-open Padic PadicInt
+open Padic PadicInt IsLocalRing
 section odd
 
 variable (hp2 : p ≠ 2) (ha : a ≠ 0) (hb : b ≠ 0)
+
+--where do we have this?
+instance : Fintype (ResidueField ℤ_[p]) := sorry
 
 /-- Main theorem for odd p, case v(a)=0, v(b)=0. -/
 lemma padic_odd_case00 (ha0 : a.valuation = 0) (hb0 : b.valuation = 0) :

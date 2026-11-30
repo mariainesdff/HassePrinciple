@@ -325,7 +325,7 @@ private lemma existence_disjoint (infty_not_mem_T : ∀ i : I, ereal i = 1) :
         one_mul]
       rw [zpow_odd_one_or_neg_one_eq_self val_xp]
       simp only [Int.cast_inj, ← Int.cast_one (R := ℚ), ← Int.cast_neg]
-      exact PadicInt.legendreSym.eq_one_or_neg_one (by simp)
+      exact IsLocalRing.legendreSym.eq_one_or_neg_one (by simp)
     · --case p ∉ T: val_p(x) = 0, so LHR = 1 = RHS.
       have val_x : padicValRat p x.val = 0 :=
         padicValRat_x_eq_zero_of_p_notMem_T hep h1 disjoint_ST hpq hpT
