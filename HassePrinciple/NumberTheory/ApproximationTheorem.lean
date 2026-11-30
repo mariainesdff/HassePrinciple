@@ -20,7 +20,7 @@ namespace Rat
 
 /-- The instance that the nth prime number is prime. -/
 local instance fact_prime_nth_prime (p : Nat.Primes) : Fact (Nat.Prime p) :=
-  fact_iff.mpr p.2
+  fact_iff.mpr p.property
 
 open Padic
 
