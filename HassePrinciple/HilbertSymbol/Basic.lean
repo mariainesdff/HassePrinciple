@@ -378,8 +378,8 @@ section odd
 
 variable (hp2 : p ≠ 2) (ha : a ≠ 0) (hb : b ≠ 0)
 
---where do we have this?
-instance : Fintype (ResidueField ℤ_[p]) := sorry
+noncomputable instance : Fintype (IsLocalRing.ResidueField ℤ_[p]) :=
+  Fintype.ofEquiv (ZMod p) (PadicInt.residueField (p := p)).symm.toEquiv
 
 /-- Main theorem for odd p, case v(a)=0, v(b)=0. -/
 lemma padic_odd_case00 (ha0 : a.valuation = 0) (hb0 : b.valuation = 0) :
