@@ -262,8 +262,8 @@ private lemma padicValRat_x_eq_zero_of_p_notMem_T {p : Primes} (pneq : p ≠ q h
   have : Fact (Nat.Prime (q hep hone disjoint_ST)) := ⟨q_prime⟩
   simp only [x, cast_prod, mk0_mul, val_mul, val_mk0]
   rw [padicValRat.mul (by exact_mod_cast A_ne_zero hep hone) (by simp [q_prime.ne_zero])]
-  simp only [← cast_prod, padicValRat.of_nat, ne_eq, pneq, not_false_eq_true, padicValNat_primes,
-    CharP.cast_eq_zero, add_zero, Int.natCast_eq_zero, padicValNat.eq_zero_iff]
+  simp only [← cast_prod, padicValRat.of_nat, ne_eq, pneq, not_false_eq_true, multiplicity_primes,
+    CharP.cast_eq_zero, add_zero, Int.natCast_eq_zero, multiplicity_eq_zero_iff]
   apply Or.inr (Or.inr ((prime_iff.mp p.property).not_dvd_finsetProd ?_))
   intro t ht
   rw [prime_dvd_prime_iff_eq p.property t.property, Primes.coe_nat_inj, ← ne_eq]
@@ -468,7 +468,7 @@ theorem exists_rat_with_finite_prescribed_hilbertSym_of_int [Nonempty I] :
     set etar : I → ℤ := fun i ↦ (ereal i) * hilbertSym (x' : ℝ) (a i)
     set etap : I → Primes → ℤ := fun i p ↦ (ep i p) * hilbertSym (x' : ℚ_[p]) (a i)
     have hetap1 (i : I) (p : Primes) : etap i p = 1 ∨ etap i p = -1 := by
-      grind [eq_one_or_neg_one_of_ne_zero (by simp : (x'.1 : ℚ_[p]) ≠ 0)
+      grind [eq_one_or_neg_one_of_ne_zero (by simp : (x'.val : ℚ_[p]) ≠ 0)
         (by simp [ha] : ((a i) : ℚ_[p]) ≠ 0)]
     have heta1 (i : I) : ∀ᶠ p : Primes in cofinite, etap i p = 1 :=
       (Set.finite_union.mpr ⟨haaox' i, hone i⟩).subset (fun p ↦ by grind)
@@ -505,7 +505,7 @@ theorem exists_rat_with_finite_prescribed_hilbertSym
       (∀ (p : Primes), ∃ xp : ℚ_[p], ∀ i : I, hilbertSym xp (a i) = ep i p)) := by
   simp_rw [← num_mul_den_right]
   exact exists_rat_with_finite_prescribed_hilbertSym_of_int
-    (a := fun i ↦ ((a i).1.num * (a i).1.den : ℤ)) (fun _ ↦ by aesop) hereal hep
+    (a := fun i ↦ ((a i).val.num * (a i).val.den : ℤ)) (fun _ ↦ by aesop) hereal hep
 
 theorem exists_rat_with_two_prescribed_hilbertSym (a b : ℚˣ) {er er' : ℤ} {ep ep' : Primes → ℤ}
     (her : er = 1 ∨ er = -1) (her' : er' = 1 ∨ er' = -1)

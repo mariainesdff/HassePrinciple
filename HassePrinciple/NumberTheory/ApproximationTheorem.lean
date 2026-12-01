@@ -6,8 +6,8 @@ Authors: Nirvana Coppola, María Inés de Frutos-Fernández
 module
 
 public import Mathlib.NumberTheory.Padics.PadicNumbers
-public import HassePrinciple.ForMathlib.Topology.Algebra.Group.Units
-public import HassePrinciple.ForMathlib.Topology.Algebra.IsOpenUnits
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Topology.Algebra.IsOpenUnits
 
 /-! # Approximation theorem. -/
 

@@ -486,8 +486,8 @@ lemma eq_one_of_valuation_zero {p : ℕ} [Fact (Nat.Prime p)] (hp2 : p ≠ 2)
   simp [← Rat.intCast_eq_one_iff, padic_odd_eq hp2 ha hb, hva, hvb]
 
 /-- The Hilbert symbol of (numerator of a)*(denominator of a) and b is that of a and b. -/
-theorem num_mul_den (K : Type*) [Field K] [CharZero K] (a b : ℚˣ) :
-    hilbertSym (((a.val.num * a.val.den : ℤ) : ℚ) : K) b = hilbertSym (a : K) b := by
+theorem num_mul_den_left {K : Type*} [Field K] [CharZero K] (a : ℚ) (b : K) :
+    hilbertSym ((a.num * a.den : ℤ) : K) b = hilbertSym (a : K) b := by
   set N := (a : ℚ).num with hN
   set D := (a : ℚ).den with hD
   calc
