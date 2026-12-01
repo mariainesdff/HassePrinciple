@@ -184,7 +184,7 @@ private noncomputable def x := mk0 ((A hep hone) * (q hep hone disjoint_ST) : �
 include disjoint_ST in
 private lemma x_pos : 0 < (x hep hone disjoint_ST).val := by
   simp only [x, val_mk0, ← cast_mul, cast_pos,
-    mul_pos (A_pos hep hone) (q_prime hep hone disjoint_ST).pos]
+  mul_pos (A_pos hep hone) (q_prime hep hone disjoint_ST).pos]
 
 include disjoint_ST in
 private lemma p_mem_S_not_dvd_x {p : Primes} (hpS : p ∈ S a) (hpq : p ≠ q hep hone disjoint_ST) :
