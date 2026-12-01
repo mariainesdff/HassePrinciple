@@ -5,6 +5,8 @@ public import HassePrinciple.ForMathlib.LinearAlgebra.BilinearForm.TensorProduct
 public import HassePrinciple.ForMathlib.LinearAlgebra.Determinant
 public import HassePrinciple.ForMathlib.LinearAlgebra.LinearIndependent.Basis
 public import HassePrinciple.ForMathlib.LinearAlgebra.TensorProduct.Prod
+public import HassePrinciple.ForMathlib.Topology.Algebra.Group.Units
+public import HassePrinciple.ForMathlib.Topology.Algebra.IsOpenUnits
 public import HassePrinciple.HilbertSymbol.Basic
 public import HassePrinciple.HilbertSymbol.ExistenceTheorem
 public import HassePrinciple.NumberTheory.ApproximationTheorem
