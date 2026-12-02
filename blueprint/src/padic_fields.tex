@@ -83,11 +83,10 @@ Let $p$ be a prime and $x \in \Q_p^\times$. The \emph{unit part} of $x$ is defin
 of $\Z_p^\times$ corresponding to $x \cdot p^{-v_p(x)}$.
 \end{definition}
 
-\begin{definition}\label{def:legendreSym}
-  \lean{PadicInt.legendreSym}
-  \leanok
+
+We also define the Legendre symbol for $p$-adic units. More generally, the Legendre symbol is defined
+for any local ring with finite residue field. This is in \mathlib as \texttt{IsLocalRing.legendreSym}.
 Let $p$ be a prime and $u \in \Z_p^\times$. The \emph{Legendre symbol} $\left(\dfrac{u}{p}\right)$
 is defined as
 \[\left(\dfrac{u}{p}\right)=\left(\dfrac{\overline{u}}{p}\right),\]
 where $\overline{u}$ is the image of $u$ under the natural map $\Z_p^\times \to (\Z/p\Z)^\times$.
-\end{definition}
