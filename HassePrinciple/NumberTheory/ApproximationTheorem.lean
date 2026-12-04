@@ -6,8 +6,8 @@ Authors: Nirvana Coppola, María Inés de Frutos-Fernández
 module
 
 public import Mathlib.NumberTheory.Padics.PadicNumbers
-public import HassePrinciple.ForMathlib.Topology.Algebra.Group.Units
-public import HassePrinciple.ForMathlib.Topology.Algebra.IsOpenUnits
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Topology.Algebra.IsOpenUnits
 
 /-! # Approximation theorem. -/
 
@@ -18,7 +18,7 @@ noncomputable section
 namespace Rat
 
 local instance (p : Nat.Primes) : Fact (Nat.Prime p) :=
-  fact_iff.mpr p.2
+  fact_iff.mpr p.property
 
 open Padic ContinuousMulEquiv
 

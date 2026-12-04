@@ -170,8 +170,7 @@ lemma Equivalent.baseChange (A : Type*) [CommRing A] [Algebra R A] [Invertible (
   obtain ⟨f⟩ := h
   use LinearEquiv.baseChange R A M N f
   intro a
-  induction a using TensorProduct.induction_on with
-    | zero => simp
+  induction a using TensorProduct.inductionOn with
     | tmul a m => simp
     | add x y hx hy =>
       have : (Q₂.baseChange A).polarBilin
@@ -366,7 +365,7 @@ variable {S R ι : Type*} [Monoid S] [CommSemiring R] [Fintype ι]
 
 lemma mul_unit_isotropic {a : Sˣ} (h : ∀ (i : ι), w' i = a * w i) :
     (weightedSumSquares R w').Isotropic → (weightedSumSquares R w).Isotropic := by
-  contrapose!
+  contrapose
   intro hw x h0
   simp only [weightedSumSquares_apply, h, mul_smul, ← Finset.smul_sum, smul_eq_zero_iff_eq] at h0
   simp only [Anisotropic, weightedSumSquares_apply] at hw
@@ -397,7 +396,7 @@ lemma degenerate_baseChange {R A M : Type*} [CommRing R] [CommRing A] [Algebra R
     [Module.FaithfullyFlat R A] [AddCommGroup M] [Module R M] [Invertible (2 : R)]
     {Q : QuadraticForm R M} (hQ : ¬ Q.Nondegenerate) :
     ¬ (Q.baseChange A).Nondegenerate := by
-  contrapose! hQ
+  contrapose hQ
   have : Invertible (2 : A) := (Invertible.map (algebraMap R A) 2).copy 2 (map_ofNat _ _).symm
   simp only [← nondegenerate_associated_iff, associated_baseChange, LinearMap.Nondegenerate,
     separatingLeft_iff_linear_nontrivial, separatingRight_iff_linear_flip_nontrivial] at hQ ⊢
@@ -548,7 +547,7 @@ noncomputable def xyIsometryEquivSumSquares :
         rw [← two_add_two_eq_four, ← mul_two, pow_two, mul_mul_mul_comm]
         simp
       simp only [Nat.succ_eq_add_one, Nat.reduceAdd, AddHom.toFun_eq_coe, coe_toAddHom,
-        LinearEquiv.coe_coe, LinearEquiv.trans_apply, Basis.equivFun_apply,
+        LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, Basis.equivFun_apply,
         Matrix.toLinearEquiv_apply, Matrix.toLin_apply, Matrix.mulVec, dotProduct, Matrix.of_apply,
         Matrix.cons_val', Matrix.cons_val_fin_one, Pi.basisFun_repr, Fin.sum_univ_two, Fin.isValue,
         Matrix.cons_val_zero, Matrix.cons_val_one, Pi.basisFun_apply, neg_mul,
@@ -665,7 +664,7 @@ noncomputable def _root_.Submodule.prodOrthoComplEquiv (hQ : Q.Nondegenerate) {U
   map_app' v := by
     simp only [coe_prodEquivOfIsCompl, AddHom.toFun_eq_coe, coe_toAddHom, coprod_apply,
       subtype_apply, QuadraticMap.prod_apply, QuadraticMap.restrict_apply]
-    have := v.2.2 v.1
+    have := v.2.property v.1
     rw [Q.isOrtho_def] at this
     grind
 
@@ -860,8 +859,7 @@ lemma baseChange_prod (Q₁ : QuadraticForm R M₁) (Q₂ : QuadraticForm R M₂
     ((Q₁.prod Q₂).baseChange A).Equivalent ((Q₁.baseChange A).prod (Q₂.baseChange A)) :=
   ⟨TensorProduct.prodRight R A A M₁ M₂, by
     intro m
-    induction m using TensorProduct.induction_on with
-    | zero => simp
+    induction m using TensorProduct.inductionOn with
     | tmul => simp [prodRight_tmul, add_smul]
     | add x y hx hy =>
       have : polar (Q₁.baseChange A) ((prodRight R A A M₁ M₂) x).1 ((prodRight R A A M₁ M₂) y).1 +
@@ -869,7 +867,7 @@ lemma baseChange_prod (Q₁ : QuadraticForm R M₁) (Q₂ : QuadraticForm R M₂
           polar ((Q₁.prod Q₂).baseChange A) x y := by
         simp [← polarBilin_apply_apply, QuadraticForm.polarBilin_baseChange,
           LinearMap.BilinForm.baseChange_compl₁₂, prodRight_fst, prodRight_snd]
-      simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_coe,
+      simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_toLinearMap,
         QuadraticMap.prod_apply, map_add] at hx hy ⊢
       simp only [Prod.fst_add, Prod.snd_add, QuadraticMap.map_add (Q₁.baseChange A),
         QuadraticMap.map_add (Q₂.baseChange A), QuadraticMap.map_add ((Q₁.prod Q₂).baseChange A),
@@ -893,12 +891,10 @@ theorem baseChange_weightedSumSquares {ι : Type*} [Fintype ι] (w : ι → R) :
           (∑ x_1, (algebraMap R A) (w x_1) * ((piScalarRightHom R A A ι) x x_1 *
           (piScalarRightHom R A A ι) y x_1)) =
             polar (⇑(QuadraticForm.baseChange A (weightedSumSquares R w))) x y := by
-        induction x using TensorProduct.induction_on with
-        | zero => simp
+        induction x using TensorProduct.inductionOn with
         | tmul a x =>
           simp only [piScalarRightHom_tmul, Algebra.mul_smul_comm, Algebra.smul_mul_assoc]
-          induction y using TensorProduct.induction_on with
-          | zero => simp
+          induction y using TensorProduct.inductionOn with
           | tmul b y =>
             simp only [piScalarRightHom_tmul, Algebra.smul_mul_assoc, Algebra.mul_smul_comm,
               ← polarBilin_apply_apply, polarBilin_baseChange, LinearMap.BilinForm.baseChange_tmul]
@@ -920,16 +916,15 @@ theorem baseChange_weightedSumSquares {ι : Type*} [Fintype ι] (w : ι → R) :
           simp only [← ha, ← hb, ← Finset.sum_add_distrib]
           congr; ext x; ring
     intro m
-    induction m using TensorProduct.induction_on with
-    | zero => simp
+    induction m using TensorProduct.inductionOn with
     | tmul a f =>
-      simp only [Algebra.algebraMap_eq_smul_one, AddHom.toFun_eq_coe, LinearMap.coe_toAddHom,
-        LinearEquiv.coe_coe, piScalarRight_apply, piScalarRightHom_tmul, weightedSumSquares_apply,
-        Algebra.mul_smul_comm, Algebra.smul_mul_assoc, smul_smul, smul_eq_mul, one_mul,
-        baseChange_tmul, Finset.sum_smul]
+      simp only [Algebra.algebraMap_eq_smul_one, AddHom.toFun_eq_coe, coe_toAddHom,
+        LinearEquiv.coe_toLinearMap, piScalarRight_apply, piScalarRightHom_tmul,
+        weightedSumSquares_apply, Algebra.mul_smul_comm, Algebra.smul_mul_assoc, smul_smul,
+        smul_eq_mul, one_mul, baseChange_tmul, Finset.sum_smul]
       exact Finset.sum_congr rfl (fun _ _ ↦ by ring_nf)
     | add x y hx hy =>
-      simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_coe,
+      simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_toLinearMap,
         piScalarRight_apply, weightedSumSquares_apply, smul_eq_mul] at hx hy
       simp [mul_add, add_mul, smul_eq_mul, Finset.sum_add_distrib, hx, hy,
         QuadraticMap.map_add ((weightedSumSquares R w).baseChange A), ← hp x y]

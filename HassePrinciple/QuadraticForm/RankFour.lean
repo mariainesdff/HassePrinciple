@@ -87,23 +87,23 @@ lemma isotropic_of_rank_four (hr : finrank ℚ V = 4) (hQ : Q.Nondegenerate)
   rw [prod_isotropic_iff finrank_pos finrank_pos (nondegenerate_weightedSumSquares _)
     (nondegenerate_weightedSumSquares _)]
   -- For all `p`, there exists `xₚ : ℚ_[p]` represented by both `Q1` and `Q2`.
-  have hp (p : ℕ) [Fact (Nat.Prime p)] : ∃ xₚ : ℚ_[p]ˣ, (Q1.baseChange ℚ_[p]).represents xₚ.1 ∧
-      (Q2.baseChange ℚ_[p]).represents xₚ.1 := by
+  have hp (p : ℕ) [Fact (Nat.Prime p)] : ∃ xₚ : ℚ_[p]ˣ, (Q1.baseChange ℚ_[p]).represents xₚ.val ∧
+      (Q2.baseChange ℚ_[p]).represents xₚ.val := by
     rw [← prod_isotropic_iff finrank_pos finrank_pos
       (nondegenerate_baseChange (nondegenerate_weightedSumSquares _))
       (nondegenerate_baseChange (nondegenerate_weightedSumSquares _))]
     exact (baseChange_prod_neg _ _).isotropic ((heq.baseChange _).isotropic (hQ'.1 p))
   -- There exists `xr : ℝ` represented by both `Q1` and `Q2`.
   obtain ⟨xr, hxr⟩ :
-      ∃ x : ℝˣ, (Q1.baseChange ℝ).represents x.1 ∧ (Q2.baseChange ℝ).represents x.1 := by
+      ∃ x : ℝˣ, (Q1.baseChange ℝ).represents x.val ∧ (Q2.baseChange ℝ).represents x.val := by
     rw [← prod_isotropic_iff finrank_pos finrank_pos
       (nondegenerate_baseChange (nondegenerate_weightedSumSquares _))
       (nondegenerate_baseChange (nondegenerate_weightedSumSquares _))]
     exact (baseChange_prod_neg _ _).isotropic ((heq.baseChange ℝ).isotropic hQ'.2)
   -- For all prime `p`, we have `(xₚ, - ab)ₚ = (a, b)ₚ` and `(xₚ, - cd)ₚ = (-c, -d)ₚ`
   have hp' (p : ℕ) [Fact (Nat.Prime p)] :
-      hilbertSym (hp p).choose.1 (-w 0 * w 1) = hilbertSym (w 0 : ℚ_[p]) (w 1) ∧
-        hilbertSym (hp p).choose.1 (-(w 2) * w 3) = hilbertSym (-w 2 : ℚ_[p]) (-w 3) := by
+      hilbertSym (hp p).choose.val (-w 0 * w 1) = hilbertSym (w 0 : ℚ_[p]) (w 1) ∧
+        hilbertSym (hp p).choose.val (-(w 2) * w 3) = hilbertSym (-w 2 : ℚ_[p]) (-w 3) := by
     have h1 : (Q1.baseChange ℚ_[p]).represents (hp p).choose := (hp p).choose_spec.1
     have h2 : (Q2.baseChange ℚ_[p]).represents (hp p).choose := (hp p).choose_spec.2
     rw [represents_iff_of_rank_two (nondegenerate_baseChange
@@ -115,8 +115,8 @@ lemma isotropic_of_rank_four (hr : finrank ℚ V = 4) (hQ : Q.Nondegenerate)
       · simp [← h1, baseChange_discr, weightedSumSquares_discr, Units.smul_def]
       · simp [← h2, baseChange_discr, weightedSumSquares_discr, Units.smul_def]
   -- `(xr, - ab)_∞ = (a, b)_∞` and `(xr, - cd)_∞ = (-c, -d)_∞`
-  have hxr' : hilbertSym xr.1 (-(w 0) * w 1) = hilbertSym ((w 0) : ℝ) (w 1) ∧
-      hilbertSym xr.1 (-(w 2) * w 3) =hilbertSym (-w 2 : ℝ) (-w 3) := by
+  have hxr' : hilbertSym xr.val (-(w 0) * w 1) = hilbertSym ((w 0) : ℝ) (w 1) ∧
+      hilbertSym xr.val (-(w 2) * w 3) =hilbertSym (-w 2 : ℝ) (-w 3) := by
     have h1 : (Q1.baseChange ℝ).represents xr := hxr.1
     have h2 : (Q2.baseChange ℝ).represents xr := hxr.2
     rw [represents_iff_of_rank_two (nondegenerate_baseChange

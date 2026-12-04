@@ -84,10 +84,14 @@ of $\Z_p^\times$ corresponding to $x \cdot p^{-v_p(x)}$.
 \end{definition}
 
 \begin{definition}\label{def:legendreSym}
-  \lean{PadicInt.legendreSym}
-  \leanok
-Let $p$ be a prime and $u \in \Z_p^\times$. The \emph{Legendre symbol} $\left(\dfrac{u}{p}\right)$
+  \lean{IsLocalRing.legendreSym}
+  \mathlibok
+Let $R$ be a local ring with finite residue field and maximal ideal $\mathfrak{m}$ and let $u \in R^\times$.
+The
+\emph{Legendre symbol} $\left(\dfrac{u}{p}\right)$
 is defined as
 \[\left(\dfrac{u}{p}\right)=\left(\dfrac{\overline{u}}{p}\right),\]
-where $\overline{u}$ is the image of $u$ under the natural map $\Z_p^\times \to (\Z/p\Z)^\times$.
+where $\overline{u}$ is the image of $u$ under the natural map $\R^\times \to (R/\mathfrak{m})^\times$.
+We set $\left(\dfrac{u}{p}\right)(r) = 0$ for each nonunit $r \in R$.
 \end{definition}
+In particular, definition \ref{def:legendreSym} can be applied when $R$ is the ring of $p$-adic integers.
