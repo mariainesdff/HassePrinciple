@@ -351,17 +351,6 @@ include hereal in
 private lemma xr_ne_zero [Nonempty I] : xr hex ≠ 0 := by
   grind [hilbertSym, hereal (Classical.arbitrary I)]
 
--- merged to mathlib
-variable {α : Type*} [Monoid α]
-
-/-- If `a` is a unit, then it is a square if and only if its underlying element in the monoid is a
-square. -/
-@[to_additive (attr := simp) /-- If `a` is an additive unit, then it is even if and only if its
-underlying element in the additive monoid is even. -/]
-lemma Units.isSquare_coe_iff {a : αˣ} : IsSquare (a : α) ↔ IsSquare a :=
-  ⟨fun ⟨b, hb⟩ ↦ ⟨(isUnit_mul_self_iff.mp <| hb ▸ a.isUnit).unit, Units.ext hb⟩,
-    fun ⟨b, hb⟩ ↦ ⟨b.val, by simp [hb]⟩⟩
-
 open ContinuousMulEquiv Topology
 
 @[simps! apply symm_apply]
