@@ -1,4 +1,4 @@
-module  -- shake: keep-all --deprecated_module: ignore
+module -- shake: keep-all -- deprecated_module: ignore
 
 public import HassePrinciple.ForMathlib.Algebra.Ring.Int.Parity
 public import HassePrinciple.ForMathlib.LinearAlgebra.BilinearForm.TensorProduct
@@ -8,7 +8,6 @@ public import HassePrinciple.ForMathlib.LinearAlgebra.TensorProduct.Prod
 public import HassePrinciple.HilbertSymbol.Basic
 public import HassePrinciple.HilbertSymbol.ExistenceTheorem
 public import HassePrinciple.NumberTheory.ApproximationTheorem
-public import HassePrinciple.Padics.Legendre
 public import HassePrinciple.Padics.Lemmas
 public import HassePrinciple.Padics.Squares
 public import HassePrinciple.QuadraticForm.Basic
