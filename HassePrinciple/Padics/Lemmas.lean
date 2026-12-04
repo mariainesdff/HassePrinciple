@@ -61,14 +61,13 @@ lemma valuation_eq_zero_of_neg_one_or_prime
   rcases hx with rfl | ⟨r, hr, rfl, hpr⟩
   · simp
   · have : Fact (Nat.Prime r) := ⟨hr⟩
-    simp [padicValNat_primes hpr]
+    simp [multiplicity_primes hpr]
 
 /-- The map that sends a p-adic integer to its unit part in ℤ_[p]ˣ is the natural inclusion. -/
 lemma map_unitPart (a : ℤ_[p]ˣ) :
     unitPart (Units.map (algebraMap ℤ_[p] ℚ_[p]) a) = a := by
   ext
   simp [unitPart, valuation_units a]
-  norm_cast
 
 /-- Given a nonzero p-adic number, the unit part of its unit part is still its unit part. -/
 lemma unitPart_of_unitPart {a : ℚ_[p]} (ha : a ≠ 0) :
