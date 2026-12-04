@@ -79,7 +79,6 @@ lemma unitPart_of_unitPart {a : ℚ_[p]} (ha : a ≠ 0) :
     rw [Padic.valuation_mul ha (zpow_ne_zero _ NeZero.out)]
     simp
   simp_rw [h, zpow_zero, mul_one]
-  rfl
 
 /-- For an odd prime `p` different from 2, the element `p` in ℤ_[2]ˣ is defined. -/
 noncomputable abbrev p2 (hp : p ≠ 2) : ℤ_[2]ˣ :=
