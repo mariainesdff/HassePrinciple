@@ -516,8 +516,9 @@ private lemma one_mod4
   · exact eq_one_of_neg_three_zmod_eight (unitPart (Units.mk0 a ha)) (unitPart (Units.mk0 b hb))
       (Units.val_inj.mpr h1)
 
-private lemma sum_squares (z x y : ℤ_[2]) (hz : IsUnit z)
-    (eq_mod4 : (toZModPow 2) z ^ 2 + (toZModPow 2) x ^ 2 + (toZModPow 2) y ^ 2 = 0) : False := by
+private lemma sum_squares (z x y : ℤ_[2]) (hz : IsUnit z) :
+    ¬ (toZModPow 2) z ^ 2 + (toZModPow 2) x ^ 2 + (toZModPow 2) y ^ 2 = 0 := by
+  intro eq_mod4
   have hz' : (toZModPow 2) z ^ 2 = 1 := by
     have := ZMod.units_four (Units.map (toZModPow 2).toMonoidHom hz.unit)
     rcases this with hz' | hz'
