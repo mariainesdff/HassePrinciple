@@ -447,42 +447,36 @@ variable {a b : (ℚ_[2])} (ha : a ≠ 0) (hb : b ≠ 0)
 private lemma four_times_unit (x : (ZMod (2 ^ 3))ˣ) : 4 * x.val = 4 := by
   decide +revert
 
-private lemma toZModPow_of_val_eq_unitsmap_of_toZModPow {n : ℕ} (x : ℤ_[2]ˣ) :
+private lemma val_toZModPow_eq {n : ℕ} (x : ℤ_[2]ˣ) :
     (toZModPow n) x.val = Units.map (toZModPow n).toMonoidHom x := rfl
 
--- (x : ℤ_[2]ˣ)
---     (h : (Units.map (toZModPow 2).toMonoidHom x) = 1)
---     (h1 : (Units.map (toZModPow 3).toMonoidHom x) = -1 ∨
---       (Units.map (toZModPow 3).toMonoidHom x) = ⟨3, 3, by aesop, by aesop⟩) : False
---and of this
-private lemma contra_of_neq_red_of_unit {x : (ZMod (2 ^ 3))ˣ}
-    (h : (ZMod.unitsMap (by norm_num : 4 ∣ 8) x : ZMod (2 ^ 2)) = 1) :
-      ¬ x = -1 ∨ x = ⟨3, 3, by aesop, by aesop⟩ := by
-  sorry
-  -- have hx : (x : ℤ_[2]).toZModPow 2 = 1 :=
-  --   congrArg (fun x : (ZMod (2 ^ 2))ˣ => (x : ZMod (2 ^ 2))) h
-  -- have hx' : (x : ℤ_[2]).toZModPow 2 ≠ 1 := by
-  --   rcases h1 with h1 | h1
-  --   · have : (x : ℤ_[2]).toZModPow 2 = -1 := by
-  --       have hx1 : (x : ℤ_[2]).toZModPow 3 = -1 :=
-  --         congrArg (fun x : (ZMod (2 ^ 3))ˣ => (x : ZMod (2 ^ 3))) h1
-  --       have hcast := congrArg
-  --         (ZMod.castHom (pow_dvd_pow 2 (by norm_num : 2 ≤ 3)) (ZMod (2 ^ 2))) hx1
-  --       simpa [← PadicInt.zmod_cast_comp_toZModPow 2 3 (by norm_num)] using hcast
-  --     rw [this]
-  --     decide
-  --   · have : (x : ℤ_[2]).toZModPow 2 = 3 := by
-  --       have hx1 : (x : ℤ_[2]).toZModPow 3 = 3 :=
-  --         congrArg (fun x : (ZMod (2 ^ 3))ˣ => (x : ZMod (2 ^ 3))) h1
-  --       have hcast := congrArg
-  --         (ZMod.castHom (pow_dvd_pow 2 (by norm_num : 2 ≤ 3)) (ZMod (2 ^ 2))) hx1
-  --       have hthree : (ZMod.castHom (pow_dvd_pow 2 (by norm_num : 2 ≤ 3)) (ZMod (2 ^ 2)))
-  --           (3 : ZMod (2 ^ 3)) = 3 := map_natCast _ 3
-  --       simpa only [← PadicInt.zmod_cast_comp_toZModPow 2 3 (by norm_num),
-  --         RingHom.comp_apply, hthree] using hcast
-  --     rw [this]
-  --     decide
-  -- contradiction
+private lemma contra_of_neq_red_of_unit {x : ℤ_[2]ˣ}
+    (h : (Units.map (toZModPow 2).toMonoidHom x) = 1) :
+      ¬ ((Units.map (toZModPow 3).toMonoidHom x) = -1 ∨
+      (Units.map (toZModPow 3).toMonoidHom x) = ⟨3, 3, by aesop, by aesop⟩) := by
+  rcases ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom x) with h1 | h1 | h1 | h1
+  · rw [h1]
+    decide
+  · have : (Units.map (toZModPow 2).toMonoidHom x) = -1 := by--foo h1
+      rw [← PadicInt.zmod_cast_comp_toZModPow 2 3 (by norm_num)]
+      change Units.map ((ZMod.castHom (pow_dvd_pow 2 (by norm_num : 2 ≤ 3))
+      (ZMod (2 ^ 2))).toMonoidHom.comp (toZModPow 3).toMonoidHom) x = -1
+      aesop
+    rw [this] at h
+    exfalso
+    revert h
+    decide
+  · have : (Units.map (toZModPow 2).toMonoidHom x) = ⟨3, 3, by aesop, by aesop⟩ := by--foo h1
+      rw [← PadicInt.zmod_cast_comp_toZModPow 2 3 (by norm_num)]
+      change Units.map ((ZMod.castHom (pow_dvd_pow 2 (by norm_num : 2 ≤ 3))
+          (ZMod (2 ^ 2))).toMonoidHom.comp (toZModPow 3).toMonoidHom) x = ⟨3, 3, by aesop, by aesop⟩
+      aesop
+    rw [this] at h
+    exfalso
+    revert h
+    decide
+  · rw [h1]
+    decide
 
 private lemma eq_one_of_one_zmod_eight (x y : ℤ_[2]ˣ) (h : (x : ℤ_[2]).toZModPow 3 = 1) :
     hilbertSym (x : ℚ_[2]) y = 1 := by
@@ -498,8 +492,7 @@ private lemma eq_one_of_neg_three_zmod_eight (x y : ℤ_[2]ˣ) (h : (x : ℤ_[2]
     · rw [dvd_add_left ⟨2 * y.val, by grind⟩, ← Nat.cast_two (R := ℤ_[2]),
         ← PadicInt.zmodRepr_eq_zero_iff_dvd]
       exact PadicInt.zmodRepr_units_ne_zero x
-    · rw [map_add, map_mul, toZModPow_of_val_eq_unitsmap_of_toZModPow y, map_ofNat (toZModPow 3) 4,
-        four_times_unit, h]
+    · rw [map_add, map_mul, val_toZModPow_eq y, map_ofNat (toZModPow 3) 4, four_times_unit, h]
       exact ⟨1, by ring⟩
   rw [eq_one_iff_exists_solution (by simp) (by simp)]
   refine ⟨r, 1, 2, by simp, ?_⟩
@@ -514,11 +507,9 @@ private lemma one_mod4
   · exact eq_one_of_one_zmod_eight (unitPart (Units.mk0 a ha)) (unitPart (Units.mk0 b hb))
       (Units.val_inj.mpr h1)
   · exfalso
-    sorry
-    --exact contra_of_neq_red_of_unit (unitPart (Units.mk0 a ha)) h (Or.inl h1)
+    exact contra_of_neq_red_of_unit h (Or.inl h1)
   · exfalso
-    sorry
-    --exact contra_of_neq_red_of_unit (unitPart (Units.mk0 a ha)) h (Or.inr h1)
+    exact contra_of_neq_red_of_unit h (Or.inr h1)
   · exact eq_one_of_neg_three_zmod_eight (unitPart (Units.mk0 a ha)) (unitPart (Units.mk0 b hb))
       (Units.val_inj.mpr h1)
 
@@ -551,46 +542,43 @@ lemma two_adic_case00 : hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[2]) (unitPa
   set u := unitPart (Units.mk0 a ha)
   set v := unitPart (Units.mk0 b hb)
   simp only [epsilon, Nat.reducePow, RingHom.toMonoidHom_eq_coe]
-  split_ifs with h
-  · simp only [zero_mul, Int.negOnePow_zero, Units.val_one]
-    exact one_mod4 ha hb h
-  · sorry
-  · sorry
-  · sorry
-    -- split_ifs with h'
-    -- · rw [comm]
-    --   simp only [h', ↓reduceIte, Int.negOnePow_zero, Units.val_one]
-    --   exact one_mod4 hb ha h'
-    -- · simp only [hilbertSym, coe_eq_zero, Units.ne_zero, or_self, ↓reduceIte, ne_eq,
-    --   Prod.mk.injEq, not_and, Int.reduceNeg, h', Int.negOnePow_one, Units.val_neg,
-    --   Units.val_one, ite_eq_right_iff, reduceCtorEq, imp_false, not_exists]
-    --   refine fun z x y hnetriv hsol ↦ ?_
-    --   have ⟨z, y, x, hsol, hprim⟩ : ∃ z' y' x' : ℤ_[2], z' ^ 2 - u * x' ^ 2 - v * y' ^ 2 = 0 ∧
-    --       (IsUnit z' ∨ IsUnit y' ∨ IsUnit x') := exists_padicInt_sol (by tauto) hsol
-    --   have hu : (u : ℤ_[2]).toZModPow 2 = -1 := by
-    --     rcases units_mod4 ((Units.map (toZModPow 2).toMonoidHom) u) with h' | h'
-    --     · tauto
-    --     · simpa using (congrArg (fun (x : (ZMod (2 ^ 2))ˣ) ↦ (x.val : ZMod (2 ^ 2))) h')
-    --   have hv : (v : ℤ_[2]).toZModPow 2 = -1 := by
-    --     rcases units_mod4 ((Units.map (toZModPow 2).toMonoidHom) v) with h' | h'
-    --     · tauto
-    --     · simpa using (congrArg (fun (x : (ZMod (2 ^ 2))ˣ) ↦ (x.val : ZMod (2 ^ 2))) h')
-    --   have eq_mod4 :
-    --       (z.toZModPow 2) ^ 2 - (u : ℤ_[2]).toZModPow 2 * (x : ℤ_[2]).toZModPow 2 ^ 2 -
-    --       (v : ℤ_[2]).toZModPow 2 * (y : ℤ_[2]).toZModPow 2 ^ 2 = 0 := by
-    --     calc _
-    --       _ = ((z ^ 2 - (u : ℤ_[2]) * x ^ 2 - (v : ℤ_[2]) * y ^ 2).toZModPow 2) := by simp
-    --       _ = _ := by rw [hsol]; simp
-    --   rw [hu, hv] at eq_mod4
-    --   ring_nf at eq_mod4
-    --   rcases hprim with hz | hy | hx
-    --   · exact sum_squares z x y hz eq_mod4
-    --   · apply sum_squares y x z hy
-    --     rw [← eq_mod4]
-    --     ring
-    --   · apply sum_squares x y z hx
-    --     rw [← eq_mod4]
-        -- ring
+  split_ifs with hu _ hv
+  · simpa using one_mod4 ha hb hu
+  · simpa using one_mod4 ha hb hu
+  · rw [comm]
+    simpa using one_mod4 hb ha hv
+  · simp only [hilbertSym, coe_eq_zero, Units.ne_zero, or_self, ↓reduceIte, ne_eq, Prod.mk.injEq,
+    not_and, Int.reduceNeg, mul_one, Int.negOnePow_one, Units.val_neg, Units.val_one,
+    ite_eq_right_iff, reduceCtorEq, imp_false, not_exists]
+    intro z x y hnetriv hsol
+    have ⟨z, y, x, hsol, hprim⟩ : ∃ z' y' x' : ℤ_[2], z' ^ 2 - u * x' ^ 2 - v * y' ^ 2 = 0 ∧
+        (IsUnit z' ∨ IsUnit y' ∨ IsUnit x') := exists_padicInt_sol (by tauto) hsol
+    have hu : (u : ℤ_[2]).toZModPow 2 = -1 := by
+      rcases ZMod.units_four ((Units.map (toZModPow 2).toMonoidHom) u) with h' | h'
+      · tauto
+      · rw [val_toZModPow_eq u, h']
+        simp
+    have hv : (v : ℤ_[2]).toZModPow 2 = -1 := by
+      rcases ZMod.units_four ((Units.map (toZModPow 2).toMonoidHom) v) with h' | h'
+      · tauto
+      · rw [val_toZModPow_eq v, h']
+        simp
+    have eq_mod4 :
+        (z.toZModPow 2) ^ 2 - (u : ℤ_[2]).toZModPow 2 * (x : ℤ_[2]).toZModPow 2 ^ 2 -
+        (v : ℤ_[2]).toZModPow 2 * (y : ℤ_[2]).toZModPow 2 ^ 2 = 0 := by
+      calc _
+        _ = ((z ^ 2 - (u : ℤ_[2]) * x ^ 2 - (v : ℤ_[2]) * y ^ 2).toZModPow 2) := by simp
+        _ = _ := by rw [hsol]; simp
+    rw [hu, hv] at eq_mod4
+    ring_nf at eq_mod4
+    rcases hprim with hz | hy | hx
+    · exact sum_squares z x y hz eq_mod4
+    · apply sum_squares y x z hy
+      rw [← eq_mod4]
+      ring
+    · apply sum_squares x y z hx
+      rw [← eq_mod4]
+      ring
 
 /-- Main theorem for `p = 2`, case `v (a) = 1`, `v (b) = 0`. -/
 lemma two_adic_case10 :
