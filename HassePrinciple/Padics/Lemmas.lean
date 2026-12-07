@@ -51,9 +51,6 @@ lemma valuation_units (a : ℤ_[p]ˣ) : (a : ℤ_[p]).valuation = 0 := by
     (Nat.cast_nonneg' p) (by exact_mod_cast (Nat.Prime.ne_one Fact.out))] at h₁
   simpa only [neg_eq_zero, Int.natCast_eq_zero] using h₁
 
-lemma valuation_units' (a : ℤ_[p]ˣ) : (a : ℚ_[p]).valuation = 0 := by
-  simp [valuation_units]
-
 /-- valuation is `0' at `p' when `x' is `-1' or a prime `≠ p' -/
 lemma valuation_eq_zero_of_neg_one_or_prime
     {x : ℚ} (hx : x = -1 ∨ ∃ r : ℕ, Nat.Prime r ∧ x = r ∧ p ≠ r) : (x : ℚ_[p]).valuation = 0 := by
@@ -63,22 +60,20 @@ lemma valuation_eq_zero_of_neg_one_or_prime
   · have : Fact (Nat.Prime r) := ⟨hr⟩
     simp [multiplicity_primes hpr]
 
-/-- The map that sends a p-adic integer to its unit part in ℤ_[p]ˣ is the natural inclusion. -/
+/-- The map that sends a p-adic integer unit to its unit part in ℤ_[p]ˣ is the identity. -/
 lemma map_unitPart (a : ℤ_[p]ˣ) :
     unitPart (Units.map (algebraMap ℤ_[p] ℚ_[p]) a) = a := by
   ext
   simp [unitPart, valuation_units a]
 
-/-- Given a nonzero p-adic number, the unit part of its unit part is still its unit part. -/
-lemma unitPart_of_unitPart {a : ℚ_[p]} (ha : a ≠ 0) :
+/-- Given a nonzero `p`-adic number `a`, the unit part of the unit part of `a` is equal to the
+  unit part of `a`. -/
+lemma unitPart_idem {a : ℚ_[p]} (ha : a ≠ 0) :
     unitPart (Units.mk0 (unitPart (Units.mk0 a ha)) (by aesop)) = unitPart (Units.mk0 a ha) := by
-  ext
-  simp only [unitPart, Units.val_mk0, PadicInt.val_mkUnits, Units.mk0_mul, Units.val_mul]
-  field_simp
-  have h : (-(a * ↑p ^ (-a.valuation)).valuation) = 0 := by
+  have h : -(a * p ^ (-a.valuation)).valuation = 0 := by
     rw [Padic.valuation_mul ha (zpow_ne_zero _ NeZero.out)]
     simp
-  simp_rw [h, zpow_zero, mul_one]
+  grind [unitPart, Units.val_mk0, PadicInt.val_mkUnits, zpow_zero]
 
 /-- For an odd prime `p` different from 2, the element `p` in ℤ_[2]ˣ is defined. -/
 noncomputable abbrev p2 (hp : p ≠ 2) : ℤ_[2]ˣ :=
@@ -97,7 +92,7 @@ lemma norm_mul_zpow_valuation_le_one_of_norm_le {x y : ℚ_[p]} (hxy : ‖y‖ �
 open PadicInt in
 /-- If `p` is a prime, `x, y, z ∈ ℚ_[p]` satisfy `z ^ 2 - u * x ^ 2 - v * y ^ 2`, with `u in`
 `ℤ_[p]`, `v in ℤ_[p]ˣ`, and not all of `x, y, z` are zero, then there exists a nontrivial solution
-to the same equation with `z', y', x' ∈ ℤ_[p]`, and at least one is a unit -/
+to the same equation with `x', y', z' ∈ ℤ_[p]`, where at least one of `x', y', z'` is a unit. -/
 lemma exists_padicInt_sol {u : ℤ_[p]} {v : ℤ_[p]ˣ} {x y z : ℚ_[p]}
     (hnontriv : (x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0)) (hsol : z ^ 2 - u * x ^ 2 - v * y ^ 2 = 0) :
     ∃ z' y' x' : ℤ_[p], z' ^ 2 - u * x' ^ 2 - v * y' ^ 2 = 0 ∧
