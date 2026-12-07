@@ -15,7 +15,21 @@ public import Mathlib.RingTheory.LocalRing.LegendreSymbol
 
 @[expose] public section
 
+namespace ZMod
+
+/-- The units mod 4 are only 1 and -1. -/
+lemma units_four (u : (ZMod (2 ^ 2))ˣ) : u = 1 ∨ u = -1 := by
+  decide +revert
+
+/-- The units mod 8 are only 1, -1, 3 and -3. -/
+lemma units_eight (u : (ZMod (2 ^ 3))ˣ) : u = 1 ∨ u = -1 ∨
+    u = ⟨3, 3, by aesop, by aesop⟩ ∨ u = -⟨3, 3, by aesop, by aesop⟩ := by
+  decide +revert
+
+end ZMod
+
 -- Notation:
+
 namespace PadicInt
 
 /-- epsilon(u) is the class modulo 2 of (u - 1) / 2. -/
@@ -27,11 +41,6 @@ lemma epsilon_eq_zero_or_one {u : (PadicInt 2)ˣ} : epsilon u = 0 ∨ epsilon u 
 
 /-- epsilon is not 0 if and only if it is 1. -/
 lemma epsilon_ne_zero_iff_eq_one {u : (PadicInt 2)ˣ} : ¬(epsilon u = 0) ↔ epsilon u = 1 := by grind
-
---TODO move
-/-- The units mod 4 are only 1 and -1. -/
-lemma _root_.ZMod.units_four (u : (ZMod (2 ^ 2))ˣ) : u = 1 ∨ u = -1 := by
-  decide +revert
 
 /-- epsilon maps products to sums modulo 2. -/
 lemma epsilon_hom_mod2 {u v : (PadicInt 2)ˣ} :
@@ -59,12 +68,6 @@ lemma omega_eq_zero_or_one {u : (PadicInt 2)ˣ} : omega u = 0 ∨ omega u = 1 :=
 
 /-- omega is not 0 if and only if it is 1. -/
 lemma omega_ne_zero_iff_eq_one {u : (PadicInt 2)ˣ} : ¬(omega u = 0) ↔ omega u = 1 := by grind
-
-/-- The units mod 8 are only 1, -1, 3 and -3. -/
---todo: move
-lemma _root_.ZMod.units_eight (u : (ZMod (2 ^ 3))ˣ) : u = 1 ∨ u = -1 ∨
-    u = ⟨3, 3, by aesop, by aesop⟩ ∨ u = -⟨3, 3, by aesop, by aesop⟩ := by
-  decide +revert
 
 /-- omega maps products to sums modulo 2. -/
 lemma omega_hom_mod2 {u v : (PadicInt 2)ˣ} :
