@@ -382,37 +382,31 @@ noncomputable instance : Fintype (IsLocalRing.ResidueField ℤ_[p]) :=
   Fintype.ofEquiv (ZMod p) (PadicInt.residueField (p := p)).symm.toEquiv
 
 /-- Main theorem for odd p, case v(a)=0, v(b)=0. -/
-lemma padic_odd_case00 (ha0 : a.valuation = 0) (hb0 : b.valuation = 0) :
-    (hilbertSym a b : ℚ) =
-      Int.negOnePow (valuation (a : ℚ_[p]) * valuation (b : ℚ_[p]) * epsilon (p2 hp2)) *
-      (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) ^ valuation (b : ℚ_[p]) *
-      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) ^ valuation (a : ℚ_[p])  := by
+lemma padic_odd_unit_unit :
+    hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[p]) (unitPart (Units.mk0 b hb)) = 1 := by
   sorry
 
 /-- Main theorem for odd p, case v(a)=1, v(b)=0. -/
-lemma padic_odd_case10 (ha1 : valuation (a : ℚ_[p]) = 1) (hb0 : valuation (b : ℚ_[p]) = 0) :
-    (hilbertSym a b : ℚ) =
-      Int.negOnePow (valuation (a : ℚ_[p]) * valuation (b : ℚ_[p]) * epsilon (p2 hp2)) *
-      (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) ^ (valuation (b : ℚ_[p])) *
-      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) ^ valuation (a : ℚ_[p]) := by
+lemma padic_odd_unit_mul_p_unit :
+    hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[p]) * p) ((unitPart (Units.mk0 b hb))) =
+      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) := by
   sorry
 
 /-- Main theorem for odd p, case v(a)=1, v(b)=1. -/
-lemma padic_odd_case11 (ha1 : valuation (a : ℚ_[p]) = 1) (hb1 : valuation (b : ℚ_[p]) = 1) :
-    (hilbertSym a b : ℚ) =
-    Int.negOnePow (valuation (a : ℚ_[p]) * valuation (b : ℚ_[p]) * epsilon (p2 hp2)) *
-      (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) ^ (valuation (b : ℚ_[p])) *
-      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) ^ valuation (a : ℚ_[p]) := by
+lemma padic_odd_unit_mul_p_unit_mul_p :
+    hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[p]) * p) ((unitPart (Units.mk0 b hb)) * p) =
+      Int.negOnePow (epsilon (p2 hp2)) * (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) *
+      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) := by
   sorry
 
 /-- If p is an odd prime and a, b are nonzero in ℚ_[p], then the Hilbert symbol (a, b)ₚ equals
-`(-1) ^ v(a) * v(b) * ε(p) ` times the product of the Legendre symbol of the unit part of a to v(b)
+(-1) ^ v(a) * v(b) * ε(p)  times the product of the Legendre symbol of the unit part of a to v(b)
 times the Legendre symbol of the unit part of b to v(a). -/
 theorem padic_odd_eq :
     (hilbertSym a b : ℚ) =
       Int.negOnePow (valuation (a : ℚ_[p]) * valuation (b : ℚ_[p]) * epsilon (p2 hp2)) *
       (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) ^ (valuation (b : ℚ_[p])) *
-      (legendreSym (unitPart (Units.mk0 b hb)  : ℤ_[p])) ^ valuation (a : ℚ_[p]):= by
+      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) ^ valuation (a : ℚ_[p]):= by
   sorry
 
 end odd
