@@ -536,15 +536,18 @@ lemma twoadic_unitPart_unitPart :
       rw [← eq_mod4]
       ring
 
---to do: update name and docstring
-/-- Main theorem for `p = 2`, case `v (a) = 1`, `v (b) = 0`. -/
+/-- Given `a`, `b` in `ℚ_[2]`, the Hilbert Symbol of the unit part of `a` times `2`and `b` is `-1`
+to the power of `ε` of the unit part of `a` times `ε` of the unit part of `b` plus `ω` of the
+unit part of `b`. -/
 lemma twoadic_unitPart_mul_two_unitPart :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * 2) ((unitPart (Units.mk0 b hb))) =
       Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) * epsilon (unitPart (Units.mk0 b hb)) +
       omega (unitPart (Units.mk0 b hb))) := by
   sorry
 
-/-- Main theorem for `p = 2`, case `v (a) = 1`, `v (b) = 1`. -/
+/-- Given `a`, `b` in `ℚ_[2]`, the Hilbert Symbol of the unit part of `a` times `2`and `b` times
+`2` is `-1` to the power of `ε` of the unit part of `a` times `ε` of the unit part of `b` plus `ω`
+of the unit part of `b` plus `ω` of the unit part of `a`. -/
 lemma twoadic_unitPart_mul_two_unitPart_mul_two :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * 2) ((unitPart (Units.mk0 b hb)) * 2) =
       Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) * epsilon (unitPart (Units.mk0 b hb)) +
