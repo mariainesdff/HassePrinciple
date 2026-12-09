@@ -414,17 +414,17 @@ lemma padic_odd_unit_unit (ha0 : a.valuation = 0) (hb0 : b.valuation = 0) :
   sorry
 
 /-- Main theorem for odd p, case v(a)=1, v(b)=0. -/
-lemma padic_odd_punit_unit (ha1 : valuation (a : ℚ_[p]) = 1) (hb0 : valuation (b : ℚ_[p]) = 0) :
-    (hilbertSym a b : ℚ) =
+lemma padic_odd_unit_mul_p_unit (ha1 : valuation (a : ℚ_[p]) = 1)
+    (hb0 : valuation (b : ℚ_[p]) = 0) : (hilbertSym a b : ℚ) =
       Int.negOnePow (valuation (a : ℚ_[p]) * valuation (b : ℚ_[p]) * epsilon (p2 hp2)) *
       (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) ^ (valuation (b : ℚ_[p])) *
       (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) ^ valuation (a : ℚ_[p]) := by
   sorry
 
 /-- Main theorem for odd p, case v(a)=1, v(b)=1. -/
-lemma padic_odd_punit_punit (ha1 : valuation (a : ℚ_[p]) = 1) (hb1 : valuation (b : ℚ_[p]) = 1) :
-    (hilbertSym a b : ℚ) =
-    Int.negOnePow (valuation (a : ℚ_[p]) * valuation (b : ℚ_[p]) * epsilon (p2 hp2)) *
+lemma padic_odd_unit_mul_p_unit_mul_p (ha1 : valuation (a : ℚ_[p]) = 1)
+    (hb1 : valuation (b : ℚ_[p]) = 1) : (hilbertSym a b : ℚ) =
+      Int.negOnePow (valuation (a : ℚ_[p]) * valuation (b : ℚ_[p]) * epsilon (p2 hp2)) *
       (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) ^ (valuation (b : ℚ_[p])) *
       (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) ^ valuation (a : ℚ_[p]) := by
   sorry
@@ -457,15 +457,15 @@ private lemma castHom_eq_three_of_ne {x : (ZMod (2 ^ 3))ˣ} (hx : ¬ (x.val = 1 
     ZMod.castHom (by simp) (R := ZMod (2 ^ 2)) x.val = 3 := by
   decide +revert
 
-private lemma eq_one_of_one_zmod_eight (x y : ℤ_[2]ˣ) (h : (x : ℤ_[2]).toZModPow 3 = 1) :
-    hilbertSym (x : ℚ_[2]) y = 1 := by
+private lemma eq_one_of_left_one_zmod_eight {x : ℤ_[2]ˣ} (y : ℤ_[2]ˣ)
+    (h : (x : ℤ_[2]).toZModPow 3 = 1) : hilbertSym (x : ℚ_[2]) y = 1 := by
   have ⟨r, hr⟩ : IsSquare (x : ℤ_[2]) := by
     apply isSquare_of_zmodPow _ (by simp [h])
     simpa [zmodRepr_eq_zero_iff_dvd] using PadicInt.zmodRepr_units_ne_zero x
   rw [hr, ← pow_two, coe_pow, left_square_eq_one (by aesop) (by simp)]
 
-private lemma eq_one_of_neg_three_zmod_eight (x y : ℤ_[2]ˣ) (h : (x : ℤ_[2]).toZModPow 3 = -3) :
-    hilbertSym (x : ℚ_[2]) y = 1 := by
+private lemma eq_one_of_left_neg_three_zmod_eight {x : ℤ_[2]ˣ} (y : ℤ_[2]ˣ)
+    (h : (x : ℤ_[2]).toZModPow 3 = -3) : hilbertSym (x : ℚ_[2]) y = 1 := by
   have ⟨r, hr⟩ : IsSquare (x + 4 * y : ℤ_[2]) := by
     apply isSquare_of_zmodPow
     · rw [dvd_add_left ⟨2 * y.val, by grind⟩, ← Nat.cast_two (R := ℤ_[2]),
@@ -478,7 +478,7 @@ private lemma eq_one_of_neg_three_zmod_eight (x y : ℤ_[2]ˣ) (h : (x : ℤ_[2]
   norm_cast
   simp [pow_two, ← hr, show (4 : ℚ_[2]) = (4 : ℤ_[2]) by rfl, mul_comm (4 : ℤ_[2])]
 
-private lemma eq_one_of_one_zmod_four (h : toZModPow 2 (unitPart (Units.mk0 a ha)).val = 1) :
+private lemma eq_one_of_left_one_zmod_four (h : toZModPow 2 (unitPart (Units.mk0 a ha)).val = 1) :
     hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[2]) (unitPart (Units.mk0 b hb)) = 1 := by
   let x := Units.map (toZModPow 3).toMonoidHom (unitPart (Units.mk0 a ha))
   have hx : x.val = 1 ∨ x.val = -3 := by
@@ -491,8 +491,8 @@ private lemma eq_one_of_one_zmod_four (h : toZModPow 2 (unitPart (Units.mk0 a ha
     have : ¬ (3 : ZMod (2 ^ 2)) = 1 := by decide
     tauto
   rcases hx with h1 | h1
-  · exact eq_one_of_one_zmod_eight (unitPart (Units.mk0 a ha)) (unitPart (Units.mk0 b hb)) h1
-  · exact eq_one_of_neg_three_zmod_eight (unitPart (Units.mk0 a ha)) (unitPart (Units.mk0 b hb)) h1
+  · exact eq_one_of_left_one_zmod_eight (unitPart (Units.mk0 b hb)) h1
+  · exact eq_one_of_left_neg_three_zmod_eight (unitPart (Units.mk0 b hb)) h1
 
 private lemma sum_squares_ne_zero (x y : ℤ_[2]) {z : ℤ_[2]} (hz : IsUnit z) :
     toZModPow 2 z ^ 2 + toZModPow 2 x ^ 2 + toZModPow 2 y ^ 2 ≠ 0 := by
@@ -507,14 +507,14 @@ private lemma sum_squares_ne_zero (x y : ℤ_[2]) {z : ℤ_[2]} (hz : IsUnit z) 
 
 /-- Given `a`, `b` in `ℚ_[2]`, the Hilbert Symbol of the unit part of `a` and `b` is `-1` to the
 power of `ε` of the unit part of `a` times `ε` of the unit part of `b`. -/
-lemma two_adic_unit_unit :
+lemma twoadic_unitPart_unitPart :
     hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[2]) (unitPart (Units.mk0 b hb)) =
     Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) * epsilon (unitPart (Units.mk0 b hb))) := by
   simp only [epsilon, Nat.reducePow, RingHom.toMonoidHom_eq_coe, ← Units.val_inj, Units.coe_map,
     MonoidHom.coe_ofClass, Units.val_one, mul_ite, mul_zero, mul_one]
   split_ifs with hb1 ha1
-  · rw [comm]; simpa using eq_one_of_one_zmod_four hb ha hb1
-  · simpa using eq_one_of_one_zmod_four ha hb ha1
+  · rw [comm]; simpa using eq_one_of_left_one_zmod_four hb ha hb1
+  · simpa using eq_one_of_left_one_zmod_four ha hb ha1
   · simp only [hilbertSym, coe_eq_zero, Units.ne_zero, or_self, ↓reduceIte, ne_eq, Prod.mk.injEq,
       not_and, Int.reduceNeg, Int.negOnePow_one, Units.val_neg, Units.val_one, ite_eq_right_iff,
       reduceCtorEq, imp_false, not_exists]
@@ -538,21 +538,21 @@ lemma two_adic_unit_unit :
 
 --to do: update name and docstring
 /-- Main theorem for `p = 2`, case `v (a) = 1`, `v (b) = 0`. -/
-lemma two_adic_2unit_unit :
+lemma twoadic_unitPart_mul_two_unitPart :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * 2) ((unitPart (Units.mk0 b hb))) =
       Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) * epsilon (unitPart (Units.mk0 b hb)) +
       omega (unitPart (Units.mk0 b hb))) := by
   sorry
 
 /-- Main theorem for `p = 2`, case `v (a) = 1`, `v (b) = 1`. -/
-lemma two_adic_2unit_2unit :
+lemma twoadic_unitPart_mul_two_unitPart_mul_two :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * 2) ((unitPart (Units.mk0 b hb)) * 2) =
       Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) * epsilon (unitPart (Units.mk0 b hb)) +
       omega (unitPart (Units.mk0 b hb)) + omega (unitPart (Units.mk0 a ha))) := by
   sorry
 
 --reduce to (a, b) = (u_a * 2 ^ (v_2(a) mod 2), u_b * 2 ^ (v_2(b) mod 2))
-lemma two_adic_eq_lhs :
+lemma twoadic_eq_lhs :
     hilbertSym a b =
       hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * (2 : ℚ_[2]) ^ (a.valuation % 2))
         ((unitPart (Units.mk0 b hb) : ℚ_[2]) * (2 : ℚ_[2]) ^ (b.valuation % 2)) := by
@@ -565,7 +565,7 @@ lemma two_adic_eq_lhs :
   nth_rw 1 [eq_unitPart_mul_p_pow_valuation ha, eq_unitPart_mul_p_pow_valuation hb]
   rw_mod_cast [h1, h2, ← mul_assoc, mul_left_square_eq h1₀, ← mul_assoc, mul_right_square_eq h2₀]
 
-lemma two_adic_eq_rhs : Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) *
+lemma twoadic_eq_rhs : Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) *
     epsilon (unitPart (Units.mk0 b hb)) + a.valuation * omega (unitPart (Units.mk0 b hb)) +
     b.valuation * omega (unitPart (Units.mk0 a ha))) =
       Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) *
@@ -576,22 +576,22 @@ lemma two_adic_eq_rhs : Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) *
 /-- If `a`, `b` are nonzero in `ℚ_[2]`, then the Hilbert symbol `(a, b)₂` equals
 `(-1) ^ (ε(u_a)ε(u_b) + v(a)ω(u_b) + v(b)ω(u_a))`, where `u_a`, `u_b` are the unit parts of `a`, `b`
 respectively. -/
-theorem two_adic_eq :
+theorem twoadic_eq :
     hilbertSym a b = Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) *
       epsilon (unitPart (Units.mk0 b hb)) + valuation (a : ℚ_[2]) *
       omega (unitPart (Units.mk0 b hb)) + valuation (b : ℚ_[2]) *
       omega (unitPart (Units.mk0 a ha))) := by
-  rw [two_adic_eq_lhs ha hb, two_adic_eq_rhs ha hb]
+  rw [twoadic_eq_lhs ha hb, twoadic_eq_rhs ha hb]
   by_cases ha' : a.valuation % 2 = 0
   · by_cases hb' : b.valuation % 2 = 0
-    · simp [ha', hb', two_adic_unit_unit ha hb]
+    · simp [ha', hb', twoadic_unitPart_unitPart ha hb]
     · rw [comm]
-      simp [ha', Int.emod_two_ne_zero.mp hb', omega, epsilon, two_adic_2unit_unit hb ha]
+      simp [ha', Int.emod_two_ne_zero.mp hb', omega, epsilon, twoadic_unitPart_mul_two_unitPart]
       grind
   · by_cases hb' : b.valuation % 2 = 0
-    · simp [Int.emod_two_ne_zero.mp ha', hb', omega, two_adic_2unit_unit ha hb]
+    · simp [Int.emod_two_ne_zero.mp ha', hb', omega, twoadic_unitPart_mul_two_unitPart]
     · simp [Int.emod_two_ne_zero.mp ha', Int.emod_two_ne_zero.mp hb', omega,
-        two_adic_2unit_2unit ha hb]
+        twoadic_unitPart_mul_two_unitPart_mul_two]
 
 end two
 
