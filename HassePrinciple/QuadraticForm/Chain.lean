@@ -19,21 +19,23 @@ def IsContiguous {ι R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
   ∃ (i j : ι), b i = b' j
 
 variable {k : Type*} [Field k] [Invertible (2 : k)]
-  {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V]
+  {V : Type*} [AddCommGroup V] [Module k V]
   {Q : QuadraticForm k V}
 
 /-- Given a quadratic form `Q` and two bases `b, b'` of the vector space `V`, a chain from `b` to
   `b'` is a finite sequence of `Q`-orthogonal bases `(b_0, ..., b_m)` of `V` such that
   `b_0 = b`, `b_m = b'` and `b_i and b_{i + 1}` are contiguous for `0 ≤ i < m`. -/
-structure Chain (Q : QuadraticForm k V) (b b' : Basis (Fin (finrank k V)) k V) : Type _ where
+structure Chain {R M ι : Type*} [CommRing R] [Invertible (2 : R)] [AddCommGroup M] [Module R M]
+    [Fintype ι] (Q : QuadraticForm R M) (b b' : Basis ι R M) : Type _ where
   /-- The chain has lenght `m + 1`. -/
   m : ℕ
   /-- The underlying collection of bases. -/
-  basis : Fin (m + 1) → Basis (Fin (finrank k V)) k V
+  basis : Fin (m + 1) → Basis ι R M
   basis_ortho (i : Fin (m + 1)) : Q.associated.IsOrthoᵢ (basis i)
   basis_zero : basis 0 = b
   basis_m_sub_one : basis ⟨m, lt_add_one m⟩ = b'
-  basis_isContiguous {i : ℕ} (hi : i < m) : (basis ⟨i, by omega⟩).IsContiguous (basis ⟨i, by omega⟩)
+  basis_isContiguous (i : ℕ) (hi : i < m) :
+    (basis ⟨i, by omega⟩).IsContiguous (basis ⟨i + 1, by omega⟩)
 
 -- Used in the proof of case (iii) of Theorem 2.
 lemma exists_const (hdim : 3 ≤ finrank k V) (hQ : Q.Nondegenerate)
@@ -54,9 +56,13 @@ lemma exists_const (hdim : 3 ≤ finrank k V) (hQ : Q.Nondegenerate)
 /-- Let `V` be a vector space of dimension at least `3`, let `Q` be a nondegenerate quadratic form
   on `V` and let `b, b'` be two `Q`-orthogonal bases of `V`. Then there exists a chain from
   `b` to `b'`. -/
-def chainOfNondegenerate (hdim : 3 ≤ finrank k V) (hQ : Q.Nondegenerate)
-    {b b' : Basis (Fin (finrank k V)) k V} (hb : Q.associated.IsOrthoᵢ b)
-    (hb' : Q.associated.IsOrthoᵢ b') :
+def chainOfNondegenerate {ι : Type*} [Fintype ι] (hdim : 3 ≤ Fintype.card ι) (hQ : Q.Nondegenerate)
+    {b b' : Basis ι k V} (hb : Q.associated.IsOrthoᵢ b) (hb' : Q.associated.IsOrthoᵢ b') :
     Chain Q b b' := sorry
+
+theorem chain_of_nondegenerate {ι : Type*} [Fintype ι] (hdim : 3 ≤ Fintype.card ι)
+    (hQ : Q.Nondegenerate) {b b' : Basis ι k V}
+    (hb : Q.associated.IsOrthoᵢ b) (hb' : Q.associated.IsOrthoᵢ b') :
+    Nonempty (Chain Q b b') := ⟨chainOfNondegenerate hdim hQ hb hb'⟩
 
 end Module.Basis
