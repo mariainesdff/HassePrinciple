@@ -524,8 +524,6 @@ theorem natCast {a : ℚˣ} (ha : ∀ (d : ℚˣ) (_ : IsNegOneOrPrime d),
     filter_upwards [eventually_and.mpr ⟨hm2 hm1, hBase⟩] with q ⟨hq1, hq2⟩
     simp [right_mul_eq_of_eq_one hq2, hq1]
 
-namespace eventually_one
-
 /-- Away from 2, the local symbol of -1 and -1 is 1. -/
 lemma neg_one_neg_one_eq_one {p : Primes} (hp2 : p ≠ ⟨2, prime_two⟩) :
     hilbertSym ((-1 : ℚ) : ℚ_[p]) ((-1 : ℚ)) = 1 := by
@@ -537,6 +535,8 @@ lemma neg_one_neg_one_eq_one {p : Primes} (hp2 : p ≠ ⟨2, prime_two⟩) :
     (IsNegOneOrPrime.valuation_ne_zero (Or.inl rfl))
     (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inl rfl))
     (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inl rfl))
+
+namespace eventually_one
 
 /-- For all but finitely many primes, the Hilbert symbol of -1 and -1 is 1. -/
 theorem of_neg_one_of_neg_one :
@@ -639,50 +639,49 @@ theorem almost_all_one (a b : ℚˣ) :
 noncomputable abbrev hilbertProduct (a b : ℚˣ) :=
   hilbertSym (a : ℝ) b * (∏ᶠ (p : Primes), hilbertSym (a : ℚ_[p]) b)
 
-/-- The function that takes a prime `p` and gives the local symbol of `a` and `b` at `p`
-has finite multiplicative support. -/
-lemma hasFiniteMulSupport_local (a b : ℚˣ) :
-  (fun p : Primes => hilbertSym (a : ℚ_[p]) b).HasFiniteMulSupport :=
-  eventually_cofinite.mp (almost_all_one a b)
+/-- The function hilbertProduct is commutative. -/
+@[simp]
+lemma hilbertProduct_comm (a b : ℚˣ) : hilbertProduct a b = hilbertProduct b a := by
+  simp [hilbertProduct, hilbertSym.comm]
 
 /-- The function hilbertProduct is multiplicative in its first term. -/
+@[simp]
 lemma hilbertProduct_mul_left (a₁ a₂ b : ℚˣ) :
   hilbertProduct (a₁ * a₂) b = hilbertProduct a₁ b * hilbertProduct a₂ b := by
-  unfold hilbertProduct
-  simp only [Units.val_mul, Rat.cast_mul, HasBilinHilbertSym.mul_left_eq]
-  rw [finprod_mul_distrib (hasFiniteMulSupport_local a₁ b) (hasFiniteMulSupport_local a₂ b)]
-  rw [mul_mul_mul_comm]
+  simp [hilbertProduct, HasBilinHilbertSym.mul_left_eq, mul_mul_mul_comm,
+    finprod_mul_distrib (eventually_cofinite.mp (almost_all_one a₁ b))
+      (eventually_cofinite.mp (almost_all_one a₂ b))]
+
+/-- The function hilbertProduct is multiplicative in its second term. -/
+@[simp]
+lemma hilbertProduct_mul_right (a b₁ b₂ : ℚˣ) :
+  hilbertProduct a (b₁ * b₂) = hilbertProduct a b₁ * hilbertProduct a b₂ := by
+  rw [hilbertProduct_comm, hilbertProduct_comm a b₁, hilbertProduct_comm a b₂,
+    hilbertProduct_mul_left]
 
 /-- The hilbertProduct of any rational unit with 1 is 1. -/
+@[simp]
 lemma hilbertProduct_one_right (a : ℚˣ) : hilbertProduct a 1 = 1 := by
   simp [hilbertProduct, one_right, a.ne_zero]
 
-/-- The function hilbertProduct is commutative. -/
-lemma hilbertProduct_comm (a b : ℚˣ) : hilbertProduct a b = hilbertProduct b a := by
-  unfold hilbertProduct; congr 1
-  · exact comm
-  · apply finprod_congr fun p => comm
+/-- The hilbertProduct of 1 with any rational unit is 1. -/
+@[simp]
+lemma hilbertProduct_one_left (a : ℚˣ) : hilbertProduct 1 a = 1 := by
+  simp [hilbertProduct_comm, hilbertProduct_one_right]
 
 /-- If `hilbertProduct a d = 1` for every `d` that is -1 or prime, then it holds for every `b`. -/
 lemma hilbertProduct_left {a : ℚˣ}
     (ha : ∀ (d : ℚˣ) (_ : IsNegOneOrPrime d), hilbertProduct a d = 1) {b : ℕ} (hb : b ≠ 0) :
     hilbertProduct a (Units.mk0 (b : ℚ) (Nat.cast_ne_zero.mpr hb)) = 1 := by
     induction b using UniqueFactorizationMonoid.induction_on_prime with
-    | h₁ => tauto
-    | h₂ x hx =>
-      obtain xeq1 : x = 1 := Nat.isUnit_iff.mp hx
-      convert hilbertProduct_one_right a using 2; aesop
-    | h₃ m p' hm hp' ham =>
-      simp only [Nat.cast_mul, Units.mk0_mul]
-      rw [hilbertProduct_comm, hilbertProduct_mul_left]
-      nth_rw 2 [hilbertProduct_comm]
-      rw [ham hm, mul_one]
-      have hp'nzero : (p' : ℚ) ≠ 0 := by exact_mod_cast hp'.ne_zero
-      have hp'prime : Nat.Prime p' := prime_iff.mpr hp'
-      have hd : IsNegOneOrPrime ((Units.mk0 (p' : ℚ) hp'nzero : ℚˣ) : ℚ) := by
-        unfold IsNegOneOrPrime; aesop
-      rw [hilbertProduct_comm]
-      exact ha _ hd
+      | h₁ => tauto
+      | h₂ x hx =>
+        rw [Nat.isUnit_iff] at hx
+        simp [hx, hilbertProduct_one_right a]
+      | h₃ m p' hm hp' ham =>
+        have hd : IsNegOneOrPrime ((Units.mk0 (p' : ℚ) (by simp [hp'.ne_zero]) : ℚˣ) : ℚ) := by
+          simp [IsNegOneOrPrime, prime_iff.mpr hp']
+        simp [Nat.cast_mul, Units.mk0_mul, hilbertProduct_mul_right, ham hm, ha _ hd]
 
 lemma mod4aux (a b : ℚ_[2]) (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1) :
     1 + a ^ 2 + b ^ 2 ≠ 0 := by
@@ -698,50 +697,70 @@ lemma mod4aux (a b : ℚ_[2]) (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1) :
   have H : ∀ u v : ZMod (2 ^ 2), 1 + u ^ 2 + v ^ 2 ≠ 0 := by decide
   exact H _ _ h4
 
-lemma normalization (z x y : ℚ_[2]) (hnt : ¬(z = 0 ∧ x = 0 ∧ y = 0))
-    (hx : ‖x‖ ≤ ‖z‖) (hy : ‖y‖ ≤ ‖z‖) (hsum : z ^ 2 + x ^ 2 + y ^ 2 = 0) : False := by
-  have hz : z ≠ 0 := by
-    rintro rfl
-    exact hnt ⟨rfl, by simpa using hx, by simpa using hy⟩
-  have hzpos : 0 < ‖z‖ := norm_pos_iff.2 hz
-  refine mod4aux (x / z) (y / z) ?_ ?_ ?_
-  · rw [norm_div]; exact (div_le_one hzpos).2 hx
-  · rw [norm_div]; exact (div_le_one hzpos).2 hy
-  · have heq: 1 + (x / z) ^ 2 + (y / z) ^ 2 = (z ^ 2 + x ^ 2 + y ^ 2) / z ^ 2 := by field
-    rw [heq, hsum, zero_div]
+/-- blah to do -/
+lemma normalization (z x y : ℚ_[2]) (hx : ‖x‖ ≤ ‖z‖) (hy : ‖y‖ ≤ ‖z‖)
+  (hsum : z ^ 2 + x ^ 2 + y ^ 2 = 0) : z = 0 ∧ x = 0 ∧ y = 0 := by
+  by_cases hz : z = 0
+  · subst hz
+    simp at hx; simp at hy; aesop
+  · exfalso
+    have hz' : 0 < ‖z‖ := norm_pos_iff.mpr hz
+    have ha : ‖x / z‖ ≤ 1 := by rw [norm_div]; exact (div_le_one hz').mpr hx
+    have hb : ‖y / z‖ ≤ 1 := by rw [norm_div]; exact (div_le_one hz').mpr hy
+    let a : ℤ_[2] := ⟨x / z, ha⟩
+    let b : ℤ_[2] := ⟨y / z, hb⟩
+    have baseequation : 1 + a ^ 2 + b ^ 2 = 0 := by
+      apply Subtype.ext
+      have ha' : (a : ℚ_[2]) = x / z := rfl
+      have hb' : (b : ℚ_[2]) = y / z := rfl
+      push_cast
+      rw [ha', hb']
+      field_simp; aesop
+    have mod8version := congrArg (PadicInt.toZModPow 3) baseequation
+    simp only [map_add, map_pow, map_one, map_zero] at mod8version
+    have h8 : ∀ u v : ZMod (2 ^ 3), 1 + u ^ 2 + v ^ 2 ≠ 0 := by decide
+    exact h8 _ _ mod8version
+
+/-- The 2-adic Hilbert Symbol of -1 and -1 is -1. -/
+lemma twoadic_hilbertSym_neg_one_neg_one : hilbertSym (-1 : ℚ_[2]) (-1) = -1 := by
+    simp only [hilbertSym, neg_eq_zero, one_ne_zero, or_self, ↓reduceIte, ne_eq, Prod.mk.injEq,
+      not_and_or, neg_mul, one_mul, sub_neg_eq_add, reduceNeg, ite_eq_right_iff, reduceCtorEq,
+      imp_false, not_exists, not_or, not_not]
+    intro x y z
+    by_cases h : x = 0 ∧ y = 0 ∧ z = 0
+    · simp [h]
+    · let S : Set ℚ_[2] := {x, y, z}
+      obtain ⟨i, hi, hmax⟩ := Set.Finite.exists_maximalFor (fun x ↦ ‖x‖) S S.toFinite
+        (Set.insert_nonempty _ _)
+      simp only [S, Set.mem_insert_iff, Set.mem_singleton_iff] at hi
+      apply Or.inr
+      have hmax' : ∀ j ∈ S, ‖j‖ ≤ ‖i‖ := fun j hj => (le_total ‖i‖ ‖j‖).elim (hmax hj) id
+      intro hsum
+      have hxS : x ∈ S := by simp [S]
+      have hyS : y ∈ S := by simp [S]
+      have hzS : z ∈ S := by simp [S]
+      have hxi := hmax' x hxS; have hyi := hmax' y hyS; have hzi := hmax' z hzS
+      rcases hi with hxeqi | hyeqi | hzeqi
+      · rw [hxeqi] at hyi hzi
+        obtain ⟨hx0, hy0, hz0⟩ := normalization x y z hyi hzi hsum
+        exact h ⟨hx0, hy0, hz0⟩
+      · rw [hyeqi] at hxi hzi
+        obtain ⟨hy0, hx0, hz0⟩ := normalization y x z hxi hzi (by linear_combination hsum)
+        exact h ⟨hx0, hy0, hz0⟩
+      · rw [hzeqi] at hxi hyi
+        obtain ⟨hz0, hx0, hy0⟩ := normalization z x y hxi hyi (by linear_combination hsum)
+        exact h ⟨hx0, hy0, hz0⟩
+
 
 /-- The function hilbertProduct of -1 and -1 is 1. -/
-lemma hilbertProduct_neg_one_neg_one {c d : ℚˣ} (hc : (c : ℚ) = -1) (hd : (d : ℚ) = -1) :
-    hilbertProduct c d = 1 := by
-    unfold hilbertProduct
-    rw [hc, hd]
-    rw [finprod_eq_single (α := Primes) _ (⟨2, prime_two⟩ : Primes)
-      (fun p hp ↦ eventually_one.neg_one_neg_one_eq_one hp)]
-    simp only [Rat.cast_neg, Rat.cast_one]
-    unfold hilbertSym
-    split_ifs with h1 h2 h3 h4 h5 h6 h7 h8 <;> simp_all only [Units.val_eq_neg_one, neg_eq_zero,
-      one_ne_zero, or_self, not_false_eq_true, ne_eq, Prod.mk.injEq, not_and, neg_mul, one_mul,
-      sub_neg_eq_add, mul_one, not_exists, reduceNeg, mul_neg, mul_one, neg_neg]
-    · obtain ⟨z, x, y, hnzero, heq⟩ := h4
-      have hz2 : z ^ 2 = 0 := by linarith [sq_nonneg z, sq_nonneg x, sq_nonneg y]
-      have hy2 : y ^ 2 = 0 := by linarith [sq_nonneg z, sq_nonneg x, sq_nonneg y]
-      have hx2 : x ^ 2 = 0 := by linarith [sq_nonneg z, sq_nonneg x, sq_nonneg y]
-      aesop
-    · obtain ⟨z, x, y, hnt, hsum⟩ := h8
-      have hnt' : ¬(z = 0 ∧ x = 0 ∧ y = 0) := fun ⟨a, b, c⟩ => hnt a b c
-      rcases le_total ‖z‖ ‖x‖ with hzx | hxz
-      · rcases le_total ‖x‖ ‖y‖ with hxy | hyx
-        ·exfalso
-         exact normalization y z x (by rintro ⟨h1, h2, h3⟩; exact hnt' ⟨h2, h3, h1⟩) (hzx.trans hxy)
-          hxy (by linear_combination hsum)
-        · exfalso
-          exact normalization x z y (by rintro ⟨h1, h2, h3⟩; exact hnt' ⟨h2, h1, h3⟩)
-            hzx hyx (by linear_combination hsum)
-      · rcases le_total ‖z‖ ‖y‖ with hzy | hyz
-        · exfalso
-          exact normalization y z x (by rintro ⟨h1, h2, h3⟩; exact hnt' ⟨h2, h3, h1⟩)
-            hzy (hxz.trans hzy) (by linear_combination hsum)
-        · exfalso; exact normalization z x y hnt' hxz hyz hsum
+lemma hilbertProduct_neg_one_neg_one : hilbertProduct (-1 : ℚˣ) (-1 : ℚˣ) = 1 := by
+  simp only [hilbertProduct, Units.val_neg, Units.val_one,
+  finprod_eq_single (α := Primes) _ (⟨2, prime_two⟩ : Primes)
+    (fun p hp ↦ neg_one_neg_one_eq_one hp)]
+  simp only [Rat.cast_neg, Rat.cast_one]
+  have : hilbertSym (-1 : ℝ) (-1) = -1 := by simp [hilbertSym.real_eq]
+  rw [twoadic_hilbertSym_neg_one_neg_one]
+  simp_all
 
 /-- The function hilbertProduct of -1 and a prime number is 1. -/
 lemma hilbertProduct_neg_one_prime {c d : ℚˣ} {q : ℕ} (hc : (c : ℚ) = -1) (hq : Nat.Prime q)
