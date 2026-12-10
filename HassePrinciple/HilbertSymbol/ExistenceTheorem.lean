@@ -293,7 +293,7 @@ private lemma existence_disjoint (infty_not_mem_T : ∀ i : I, ereal i = 1) :
       (by rw [← pow_ne_zero_iff two_ne_zero, pow_two, ← hx]; simp)]
   · --case p ∉ S: (x, a_i)ₚ = (legendreSym p a_i) ^ val_p(x).
     have hp2 : p.val ≠ 2 := by grind [Primes.coe_nat_inj p ⟨2, prime_two⟩, two_in_S a]
-    rw [← Int.cast_inj (α := ℚ), padic_odd_eq hp2 (by simp) (by simp [ha])]
+    rw [← Int.cast_inj (α := ℚ), odd_padic_eq hp2 (by simp) (by simp [ha])]
     by_cases hpT : p ∈ T hep hone
       --case p ∈ T: val_p(x) = 1.
     · have val_x : padicValRat p x.val = 1 :=
@@ -306,7 +306,7 @@ private lemma existence_disjoint (infty_not_mem_T : ∀ i : I, ereal i = 1) :
         obtain ⟨j, hej⟩ := hpT
         specialize hxp j
         rw [← Int.cast_inj (α := ℚ), hej,
-          padic_odd_eq hp2 (fun xp0 ↦ by simp [hilbertSym, xp0] at hxp) (by simp [ha])] at hxp
+          odd_padic_eq hp2 (fun xp0 ↦ by simp [hilbertSym, xp0] at hxp) (by simp [ha])] at hxp
         simp only [Padic.valuation_intCast, is_unit_ai_of_p_notMem_S ha hpS, CharP.cast_eq_zero,
           mul_zero, mul_ite, reducePow, RingHom.toMonoidHom_eq_coe, mul_one, ite_self,
           Int.negOnePow_zero, val_one, Int.cast_one, zpow_ofNat, pow_zero, one_mul, Int.reduceNeg,
@@ -316,7 +316,7 @@ private lemma existence_disjoint (infty_not_mem_T : ∀ i : I, ereal i = 1) :
         is_unit_ai_of_p_notMem_S ha hpS, CharP.cast_eq_zero, mul_zero, mul_ite, reducePow,
         RingHom.toMonoidHom_eq_coe, mul_one, ite_self, Int.negOnePow_zero, val_one, Int.cast_one,
         zpow_ofNat, pow_zero, pow_one, one_mul, ← hxp, Int.cast_inj]
-      rw [← Int.cast_inj (α := ℚ), padic_odd_eq hp2 (fun xp0 ↦ by aesop) (by simp [ha])]
+      rw [← Int.cast_inj (α := ℚ), odd_padic_eq hp2 (fun xp0 ↦ by aesop) (by simp [ha])]
       simp only [Padic.valuation_intCast, is_unit_ai_of_p_notMem_S ha hpS, CharP.cast_eq_zero,
         mul_zero, mul_ite, reducePow, RingHom.toMonoidHom_eq_coe, mul_one, ite_self,
         Int.negOnePow_zero, val_one, Int.cast_one, zpow_ofNat, pow_zero, one_mul]
