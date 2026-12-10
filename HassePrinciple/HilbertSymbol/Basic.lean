@@ -6,10 +6,10 @@ Authors: Nirvana Coppola, María Inés de Frutos-Fernández
 module
 
 public import HassePrinciple.Padics.Lemmas
-public import HassePrinciple.Padics.Legendre
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
 public import Mathlib.NumberTheory.PrimeCounting
 public import Mathlib.NumberTheory.LSeries.PrimesInAP
+public import Mathlib.RingTheory.LocalRing.LegendreSymbol
 
 /-! # The Hilbert symbol -/
 
@@ -253,7 +253,7 @@ theorem right_mul_eq_of_eq_one (hab : hilbertSym a b = 1) :
       split_ifs <;> try grind
       · have ⟨tt', htt'⟩ : ∃ tt' : QuadraticAlgebra k a 0, b * b' = QuadraticAlgebra.norm tt' := by
           rw [← eq_one_iff, hilbertSym]
-          split_ifs <;> try grind
+          · split_ifs <;> grind
           all_goals aesop
         have : ∃ t' : QuadraticAlgebra k a 0, b' = QuadraticAlgebra.norm t' := by
           use tt' * (1 / t)
@@ -265,7 +265,7 @@ theorem right_mul_eq_of_eq_one (hab : hilbertSym a b = 1) :
         grind
       · have ⟨t', ht'⟩ : ∃ t' : QuadraticAlgebra k a 0, b' = QuadraticAlgebra.norm t' := by
           rw [← eq_one_iff, hilbertSym]
-          split_ifs <;> try grind
+          · split_ifs <;> grind
           all_goals aesop
         have : ∃ tt' : QuadraticAlgebra k a 0, b * b' = QuadraticAlgebra.norm tt' := by
           use t * t'
@@ -273,10 +273,12 @@ theorem right_mul_eq_of_eq_one (hab : hilbertSym a b = 1) :
         rw [← eq_one_iff (by aesop) hanzero ha, hilbertSym, ite_eq_right (by aesop)] at this
         simp only [ite_eq_left_iff] at this
         grind
+
 @[simp]
 theorem left_mul_eq_of_eq_one (hab : hilbertSym a b = 1) :
     hilbertSym (a * a') b = hilbertSym a b * hilbertSym a' b := by
   simp [comm, right_mul_eq_of_eq_one (by rwa [comm] at hab : hilbertSym b a = 1), hab]
+
 /-- The Hilbert symbol of a and -a*b, equals the Hilbert symbol of a and b. -/
 @[simp]
 theorem right_neg_mul : hilbertSym a (- (a * b)) = hilbertSym a b := by
@@ -371,10 +373,13 @@ section Padic
 
 variable {p : ℕ} [hp : Fact (Nat.Prime p)] {a b a' b' : (ℚ_[p])}
 
-open Padic PadicInt
+open Padic PadicInt IsLocalRing
 section odd
 
 variable (hp2 : p ≠ 2) (ha : a ≠ 0) (hb : b ≠ 0)
+
+noncomputable instance : Fintype (IsLocalRing.ResidueField ℤ_[p]) :=
+  Fintype.ofEquiv (ZMod p) (PadicInt.residueField (p := p)).symm.toEquiv
 
 /-- Main theorem for odd p, case v(a)=0, v(b)=0. -/
 lemma padic_odd_case00 (ha0 : a.valuation = 0) (hb0 : b.valuation = 0) :
@@ -464,7 +469,7 @@ end Padic
 open Filter Int Nat
 
 /-- The instance that provides the fact that an element of type Nat.Primes is prime. -/
-scoped instance fact_prime (p : Nat.Primes) : Fact (Nat.Prime p) := fact_iff.mpr p.2
+scoped instance fact_prime (p : Nat.Primes) : Fact (Nat.Prime p) := fact_iff.mpr p.property
 
 /-- A property that a rational number is either equal to -1 or a natural prime. -/
 abbrev IsNegOneOrPrime (a : ℚ) : Prop := a = -1 ∨ ∃ r : ℕ, r.Prime ∧ (a : ℚ) = r
@@ -481,8 +486,8 @@ lemma eq_one_of_valuation_zero {p : ℕ} [Fact (Nat.Prime p)] (hp2 : p ≠ 2)
   simp [← Rat.intCast_eq_one_iff, padic_odd_eq hp2 ha hb, hva, hvb]
 
 /-- The Hilbert symbol of (numerator of a)*(denominator of a) and b is that of a and b. -/
-theorem num_mul_den (K : Type*) [Field K] [CharZero K] (a b : ℚˣ) :
-    hilbertSym (((a.1.num * a.1.den : ℤ) : ℚ) : K) b = hilbertSym (a : K) b := by
+theorem num_mul_den_left {K : Type*} [Field K] [CharZero K] (a : ℚ) (b : K) :
+    hilbertSym ((a.num * a.den : ℤ) : K) b = hilbertSym (a : K) b := by
   set N := (a : ℚ).num with hN
   set D := (a : ℚ).den with hD
   calc
@@ -493,14 +498,17 @@ theorem num_mul_den (K : Type*) [Field K] [CharZero K] (a b : ℚˣ) :
         (cast_ne_zero.mpr (a : ℚ).den_ne_zero) one_ne_zero
     _ = hilbertSym (a : K) b := by rw [← Rat.num_div_den a]
 
+theorem num_mul_den_right {K : Type*} [Field K] [CharZero K] (a : K) (b : ℚ) :
+    hilbertSym (a : K) ((b.num * b.den : ℤ) : K) = hilbertSym (a : K) b := by
+  rw [comm, num_mul_den_left, comm]
 
 /-- Let a and b be rational units. Suppose given d either -1 or prime, the Hilbert symbol of a and d
 is 1 for all but finitely many primes. Then, for all but finitely many primes, the Hilbert symbol
 of a and (numerator of b)*(denominator of b) is 1. -/
 theorem sign_mul_num_den {a : ℚˣ} (ha : ∀ (d : ℚˣ) (_ : IsNegOneOrPrime d),
       ∀ᶠ (p : Primes) in cofinite, hilbertSym (a : ℚ_[p]) d = 1) (b : ℚˣ) :
-    ∀ᶠ (q : Primes) in cofinite, hilbertSym (a : ℚ_[q]) (sign (b.1.num * b.1.den) : ℚ) = 1 := by
-  rcases sign_trichotomy (b.1.num * b.1.den) with h1 | h0 | hneg1
+    ∀ᶠ (q : Primes) in cofinite, hilbertSym (a : ℚ_[q]) (sign (b.val.num * b.val.den) : ℚ) = 1 := by
+  rcases sign_trichotomy (b.val.num * b.val.den) with h1 | h0 | hneg1
   · simp only [h1, Int.cast_one, Rat.cast_one]
     exact Eventually.of_forall (fun q ↦ one_right (by simp))
   · exact absurd (sign_eq_zero_iff_zero.mp h0) (by simp [(b : ℚ).den_ne_zero])
@@ -612,7 +620,8 @@ theorem almost_all_one_left {a : ℚˣ} (ha : ∀ (d : ℚˣ) (_ : IsNegOneOrPri
   filter_upwards [sign_mul_num_den ha b, h_nat] with p hsignND hnatND
   have hsplitQ : ((N * D : ℤ) : ℚ) = ((sign (N * D) : ℤ) : ℚ) * ((N * D).natAbs : ℚ) := by
     rw [← cast_natCast (R := ℚ), ← Int.cast_mul, sign_mul_natAbs]
-  rw [comm, ← num_mul_den, hsplitQ, Rat.cast_mul, comm, right_mul_eq_of_eq_one hsignND, hnatND]
+  rw [← num_mul_den_right, ← Rat.cast_intCast, hsplitQ, Rat.cast_mul,
+    right_mul_eq_of_eq_one hsignND, hnatND]
 
 end eventually_one
 
