@@ -558,7 +558,7 @@ lemma twoadic_unitPart_mul_two_unitPart_mul_two :
   sorry
 
 --reduce to (a, b) = (u_a * 2 ^ (v_2(a) mod 2), u_b * 2 ^ (v_2(b) mod 2))
-private lemma twoadic_eq_lhs :
+private lemma twoadic_eq_uniPart_mul_two_pow_valuation_mod_two  :
     hilbertSym a b =
       hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * (2 : ℚ_[2]) ^ (a.valuation % 2))
         ((unitPart (Units.mk0 b hb) : ℚ_[2]) * (2 : ℚ_[2]) ^ (b.valuation % 2)) := by
@@ -571,7 +571,7 @@ private lemma twoadic_eq_lhs :
   nth_rw 1 [eq_unitPart_mul_p_pow_valuation ha, eq_unitPart_mul_p_pow_valuation hb]
   rw_mod_cast [h1, h2, ← mul_assoc, mul_left_square_eq h1₀, ← mul_assoc, mul_right_square_eq h2₀]
 
-private lemma _root_.twoadic_eq_rhs : Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) *
+private lemma _root_.Int.negOnePow_eq_mod_two : Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) *
     epsilon (unitPart (Units.mk0 b hb)) + a.valuation * omega (unitPart (Units.mk0 b hb)) +
     b.valuation * omega (unitPart (Units.mk0 a ha))) =
       Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) *
@@ -587,7 +587,7 @@ theorem twoadic_eq :
       epsilon (unitPart (Units.mk0 b hb)) + valuation (a : ℚ_[2]) *
       omega (unitPart (Units.mk0 b hb)) + valuation (b : ℚ_[2]) *
       omega (unitPart (Units.mk0 a ha))) := by
-  rw [twoadic_eq_lhs ha hb, twoadic_eq_rhs ha hb]
+  rw [twoadic_eq_uniPart_mul_two_pow_valuation_mod_two ha hb, Int.negOnePow_eq_mod_two ha hb]
   by_cases ha' : a.valuation % 2 = 0
   · by_cases hb' : b.valuation % 2 = 0
     · simp [ha', hb', twoadic_unitPart_unitPart ha hb]
