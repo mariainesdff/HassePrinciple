@@ -205,7 +205,7 @@ theorem eq_one_iff (ha : a ≠ 0) (hb : b ≠ 0) (hc : ¬IsSquare b) :
 
 /-- The Hilbert symbol of a and b (both nonzero) equals 1 if b is a square. -/
 @[simp]
-theorem right_square_eq_one (ha : a ≠ 0) (hb : b ≠ 0) : hilbertSym a (b ^ 2) = 1 := by
+theorem eq_one_of_right_square (ha : a ≠ 0) (hb : b ≠ 0) : hilbertSym a (b ^ 2) = 1 := by
   rw [hilbertSym, ite_eq_right (by aesop), ite_eq_left]
   use b, 0, 1
   aesop
@@ -213,7 +213,7 @@ theorem right_square_eq_one (ha : a ≠ 0) (hb : b ≠ 0) : hilbertSym a (b ^ 2)
 /-- The Hilbert symbol of a and b (both nonzero) equals 1 if a is a square. -/
 @[simp]
 theorem eq_one_of_left_square (ha : a ≠ 0) (hb : b ≠ 0) : hilbertSym (a ^ 2) b = 1 := by
-  rw [comm, right_square_eq_one hb ha]
+  rw [comm, eq_one_of_right_square hb ha]
 
 /-- The Hilbert symbol of a and -a, with a nonzero, equals 1. -/
 @[simp]
@@ -325,7 +325,7 @@ theorem right_minus_self_mul (ha : a ≠ 1) :
 
 /-- Hilbert symbol with 1 is 1. Needed for the n = 1 base case in Hilbert reciprocity -/
 lemma one_right (ha : a ≠ 0) : hilbertSym a 1 = 1 := by
-  rw [← one_pow 2, right_square_eq_one ha one_ne_zero]
+  rw [← one_pow 2, eq_one_of_right_square ha one_ne_zero]
 
 section Bilin
 
