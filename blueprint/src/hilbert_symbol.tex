@@ -18,7 +18,7 @@ The Hilbert symbol has the following properties, useful for computing it in prac
 
 \begin{lemma}
 	\label{lem:well_defined_up_to_squares}
-	\lean{hilbertSym.mul_square_eq}
+	\lean{hilbertSym.mul_square_eq, hilbertSym.mul_left_square_eq, hilbertSym.mul_right_square_eq}
 	\uses{def:Hilbert_symbol}
 	\leanok
 Let $a, b, a', b' \in k^\times$. Then $(a a'^2, b b'^2)_k = (a,b)_k$.
@@ -61,9 +61,11 @@ The following lemma uses the definition \code{QuadraticAlgebra} from \mathlib.
 
 \begin{proposition}
 	\label{prop:hilbert_symbol_properties}
-	\lean{hilbertSym.comm, hilbertSym.right_square_eq_one, hilbertSym.right_neg_self_eq_one,
-	hilbertSym.right_one_minus_self_eq_one, hilbertSym.right_mul_eq_of_eq_one , hilbertSym.right_neg_mul,
-	hilbertSym.right_minus_self_mul}
+	\lean{hilbertSym.comm, hilbertSym.eq_one_of_right_square, hilbertSym.eq_one_of_left_square, hilbertSym.right_neg_self_eq_one,
+	hilbertSym.right_one_minus_self_eq_one, hilbertSym.right_mul_eq_of_eq_one, hilbertSym.left_mul_eq_of_eq_one,
+	hilbertSym.right_neg_mul, hilbertSym.left_neg_mul, hilbertSym.right_minus_self_mul, hilbertSym.eq_one_or_neg_one, hilbertSym.eq_neg_one_iff_not_one,
+	hilbertSym.eq_one_iff_ne_neg_one, hilbertSym.eq_one_or_neg_one_of_ne_zero, hilbertSym.ne_zero_of_ne_zero,
+	hilbertSym.eq_one_iff_exists_solution, hilbertSym.one_right}
 	\uses{def:Hilbert_symbol}
 	\leanok
 	The Hilbert symbol statisfies the following formulas:
@@ -75,6 +77,7 @@ The following lemma uses the definition \code{QuadraticAlgebra} from \mathlib.
 		\item Let $a, a', b \in k^\times$ and assume that $(a, b)_k = 1$. Then $(a a', b)_k = (a', b)_k$.
 		\item Let $a, b \in k$. Then $(a, -ab)_k = (a, b)_k$.
 		\item Let $a, b \in k^\times$ with $a \ne 1$. Then $(a, (1-a)b)_k = (a, b)_k$.
+		\item For $a\in k$, we have $(a, 1)_k = 1$.
 	\end{enumerate}
 \end{proposition}
 
@@ -128,12 +131,49 @@ For the statement of the theorem in the $p$-adic case, we need the following def
 	Let $u \in (\Z_2)^\times$. We define $\epsilon(u)$ to be the class modulo $2$ of $\dfrac{u-1}{2}$.
 \end{definition}
 
+\begin{proposition}
+	\label{prop:epsilon}
+	\lean{PadicInt.epsilon_eq_zero_or_one, PadicInt.epsilon_ne_zero_iff_eq_one, PadicInt.epsilon_hom_mod2,
+	PadicInt.epsilon_of_square}
+	\leanok
+	The function $\epsilon$ satisfies the following properties:
+	\begin{itemize}
+		\item $\epsilon$ takes only the values $0$ or $1$;
+		\item as a map to $\Z/2\Z$, $\epsilon$ is a group homomorphism;
+		\item if $u$ is a square, then $\epsilon(u) = 0$.
+	\end{itemize}
+\end{proposition}
+
+\begin{proof}
+	\leanok
+	Trivial from the definition.
+\end{proof}
+
 \begin{definition}
 	\label{def:omega}
 	\lean{PadicInt.omega}
 	\leanok
 	Let $u \in (\Z_2)^\times$. We define $\omega(u)$ to be the class modulo $2$ of $\dfrac{u^2-1}{8}$.
 \end{definition}
+
+\begin{proposition}
+	\label{prop:omega}
+	\lean{PadicInt.omega_eq_zero_or_one, PadicInt.omega_ne_zero_iff_eq_one, PadicInt.omega_hom_mod2,
+	PadicInt.omega_of_square}
+	\leanok
+	The function $\omega$ satisfies the following properties:
+	\begin{itemize}
+		\item $\omega$ takes only the values $0$ or $1$;
+		\item as a map to $\Z/2\Z$, $\omega$ is a group homomorphism;
+		\item if $u$ is a square, then $\omega(u) = 0$.
+	\end{itemize}
+\end{proposition}
+
+
+\begin{proof}
+	\leanok
+	Trivial from the definition.
+\end{proof}
 
 
 
@@ -202,15 +242,16 @@ We proceed similarly for the case $p = 2$.
 
 \begin{theorem}
 	\label{thm:padic_2}
-	\lean{hilbertSym.two_adic_eq, hilbertSym.two_adic_case00, hilbertSym.two_adic_case10, hilbertSym.two_adic_case11}
-	\uses{def:Hilbert_symbol, def:padicUnitPart, def:epsilon, def:omega, def:legendreSym}
+	\lean{hilbertSym.twoadic_eq, hilbertSym.twoadic_unitPart_unitPart, hilbertSym.twoadic_unitPart_mul_two_unitPart,
+	hilbertSym.twoadic_unitPart_mul_two_unitPart_mul_two}
+	\uses{def:Hilbert_symbol, def:padicUnitPart, def:epsilon, def:omega}
 	\leanok
 Let $x,y \in (\Q_2)^\times$. Then
 \[(a,b) = (-1)^{\epsilon(u_a)\epsilon(u_b) + v_a \omega(u_b) + v_b  \omega(u_a)}.\]
 \end{theorem}
 
 \begin{proof}
-	\uses{prop:hilbert_symbol_properties, lem:nontrivialzero, lem:multivariable_hensel}
+	\uses{prop:epsilon, prop:omega, prop:hilbert_symbol_properties, lem:nontrivialzero, lem:multivariable_hensel}
 	Similarly to the previous case, we can assume that $v_a, v_b \in \{0, 1\}$.
 
 	\noindent\textbf{Case 1} Suppose $v_a=v_b=0$. Then $a=u_a$ and $b=u_b$ are units. The claim is
