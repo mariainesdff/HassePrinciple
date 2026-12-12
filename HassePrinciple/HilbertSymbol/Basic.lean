@@ -194,16 +194,15 @@ theorem eq_one_iff (ha : a ≠ 0) (hb : b ≠ 0) (hc : ¬IsSquare b) :
 
 open QuadraticForm in
 theorem eq_one_iff_represents_one {k : Type*} [Field k] [Invertible (2 : k)]
-    {w : Fin 2 → k} (hw : w 0 ≠ 0 ∧ w 1 ≠ 0) :
+    {w : Fin 2 → k} (hw0 : w 0 ≠ 0) (hw1 : w 1 ≠ 0) :
     hilbertSym (w 0) (w 1) = 1 ↔ (weightedSumSquares k w).represents (1 : kˣ) := by
   have hdef : hilbertSym (w 0 : k) (w 1) = 1 ↔
       ∃ z x y : k, (z, x, y) ≠ (0, 0, 0) ∧ w 0 * x ^ 2 + w 1 * y ^ 2 - z ^ 2 = 0 := by
-    simp [hilbertSym, hw]
+    simp [hilbertSym, hw0, hw1]
     grind
   rw [hdef, (represents_iff_sub_isotropic ((QuadraticMap.nondegenerate_iff_map_basis_ne_zero
-    (weightedSumSquares_isOrthoᵢ_basisFun w)).mpr (by simp [hw]))) 1,
+    (weightedSumSquares_isOrthoᵢ_basisFun w)).mpr (by simp [hw0, hw1]))) 1,
     ← QuadraticMap.represents_zero_iff_isotropic]
-  dsimp [QuadraticMap.represents]
   refine ⟨fun ⟨z, x, y, hne, hrep⟩ ↦
       ⟨(![x, y], ![z]), ⟨by simpa [pow_two, Units.smul_def, sub_eq_add_neg] using hrep, by aesop⟩⟩,
     fun ⟨x, ⟨hrep, hne⟩⟩ ↦
@@ -342,7 +341,7 @@ lemma prod_right_eq {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (f : ι → k
   let h : k →* ℤ := {
     toFun b      := hilbertSym a b
     map_one'     := one_right ha
-    map_mul' _ _ := hilbertSym.HasBilinHilbertSym.mul_right_eq }
+    map_mul' _ _ := mul_right_eq }
   exact map_prod h f s
 
 lemma prod_left_eq {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (f : ι → k) :

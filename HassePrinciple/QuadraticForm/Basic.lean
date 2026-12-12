@@ -389,8 +389,8 @@ theorem Equivalent.nondegenerate_iff [IsDomain R] [IsTorsionFree R M] [IsTorsion
     Q.Nondegenerate ↔ Q'.Nondegenerate :=
   ⟨fun hQ ↦ h.nondegenerate hQ, fun hQ' ↦ h.symm.nondegenerate hQ'⟩
 
-theorem nondegenerate_iff_map_basis_ne_zero {ι : Type*} [IsDomain R] [Invertible (2 : R)] [Finite ι]
-    [IsTorsionFree R N]
+theorem nondegenerate_iff_map_basis_ne_zero {ι : Type*} [Finite ι]
+    [IsDomain R] [Invertible (2 : R)] [IsTorsionFree R N]
     {Q : QuadraticMap R M N} {v : Module.Basis ι R M} (hv : Q.associated.IsOrthoᵢ v) :
     Q.Nondegenerate ↔ ∀ i : ι, Q (v i) ≠ 0 := by
   refine ⟨fun hQ i hi ↦ ?_, fun h ↦ ?_⟩
@@ -398,6 +398,11 @@ theorem nondegenerate_iff_map_basis_ne_zero {ι : Type*} [IsDomain R] [Invertibl
       (by simpa [QuadraticMap.associated_eq_self_apply] using hi)
   · have := Fintype.ofFinite ι
     rw [← QuadraticMap.nondegenerate_associated_iff]
+    -- TODO: Generalize [LinearMap.BilinForm.Nondegenerate.ofSeparatingLeft]
+    -- (https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/
+    -- BilinearForm.html#LinearMap.BilinForm.Nondegenerate.ofSeparatingLeft)
+    -- into a theorem for `BilinMap`, named as `LinearMap.Nondegenerate.ofSeparatingLeft`.
+    -- Then apply it here instead of proving `SeparatingLeft` and `SeparatingRight` separately.
     constructor
     all_goals
     · intro x hx
