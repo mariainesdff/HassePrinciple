@@ -53,7 +53,7 @@ namespace EverywhereLocallyIsotropic
 lemma isotropic_of_rank_zero [Module.Finite ℚ V] (hr : finrank ℚ V = 0)
     (hQ' : Q.EverywhereLocallyIsotropic) : Q.Isotropic := by
   have h' := hQ'.2
-  contrapose! h'
+  contrapose h'
   exact anisotropic_of_rank_zero (by simp [hr])
 
 lemma isotropic_of_rank_one (hr : finrank ℚ V = 1) (hQ : Q.EverywhereLocallyIsotropic) :

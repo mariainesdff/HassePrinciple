@@ -24,14 +24,16 @@ noncomputable def basisSpanPairAux {x y : V} (hxy : LinearIndependent R ![x, y])
   toFun a := ⟨a 0 • x + a 1 • y, by simp [mem_span_pair]⟩
   map_add' a b := by simp [add_smul]; abel
   map_smul' k a := by simp [mul_smul]
-  invFun v := ![(mem_span_pair.mp v.2).choose, (mem_span_pair.mp v.2).choose_spec.choose]
+  invFun v := ![(mem_span_pair.mp v.property).choose,
+    (mem_span_pair.mp v.property).choose_spec.choose]
   left_inv a := by
     ext n
     have h := (mem_span_pair.mp
-      ((⟨a 0 • x + a 1 • y, by simp [mem_span_pair]⟩ : span R {x, y})).2).choose_spec.choose_spec
+      ((⟨a 0 • x + a 1 • y,
+        by simp [mem_span_pair]⟩ : span R {x, y})).property).choose_spec.choose_spec
     simp only [Fin.isValue] at h ⊢
     apply LinearIndependent.eq_coords_of_eq hxy (by simpa using h)
-  right_inv v := by simp [(mem_span_pair.mp v.2).choose_spec.choose_spec]
+  right_inv v := by simp [(mem_span_pair.mp v.property).choose_spec.choose_spec]
 
 /-- Linearly independent `{x, y}` form a basis for `span R {x, y}`. -/
 public noncomputable def basisSpanPair {x y : V} (hxy : LinearIndependent R ![x, y]) :
@@ -42,6 +44,6 @@ open Submodule in
 public lemma basisSpanPair_add_repr {x y : V} (hxy : LinearIndependent R ![x, y])
     (v : span R {x, y}) :
     ((basisSpanPair hxy).repr v) 0 • x + ((basisSpanPair hxy).repr v) 1 • y = v := by
-  simp [basisSpanPair, basisSpanPairAux, (mem_span_pair.mp v.2).choose_spec.choose_spec]
+  simp [basisSpanPair, basisSpanPairAux, (mem_span_pair.mp v.property).choose_spec.choose_spec]
 
 end Submodule

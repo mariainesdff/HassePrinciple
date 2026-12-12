@@ -53,14 +53,13 @@ lemma valuation_eq_zero_of_neg_one_or_prime {p : ℕ} [Fact (Nat.Prime p)]
   rcases hx with rfl | ⟨r, hr, rfl, hpr⟩
   · simp
   · have : Fact (Nat.Prime r) := ⟨hr⟩
-    simp [padicValNat_primes hpr]
+    simp [multiplicity_primes hpr]
 
 /-- The map that sends a padic integer to its unit part in ℤ_[p]ˣ is the natural inclusion. -/
 lemma map_unitPart (a : ℤ_[p]ˣ) :
     unitPart (Units.map (algebraMap ℤ_[p] ℚ_[p]) a) = a := by
   ext
   simp [unitPart, valuation_units a]
-  norm_cast
 
 /-- For an odd prime `p` different from 2, the element `p` in ℤ_[2]ˣ is defined. -/
 noncomputable abbrev p2 (hp : p ≠ 2) : ℤ_[2]ˣ :=
