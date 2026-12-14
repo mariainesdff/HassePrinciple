@@ -167,8 +167,8 @@ Everywhere in the following, we assume that $a, b \in (\Q_p)^\times$, and denote
 their valuations, and by $u_a$ and $u_b$ their unit parts.
 
 \begin{theorem}
-	\label{thm:padic_odd_p}
-	\lean{hilbertSym.padic_odd_eq, hilbertSym.padic_odd_case00, hilbertSym.padic_odd_case10, hilbertSym.padic_odd_case11}
+	\label{thm:odd_padic_p}
+	\lean{hilbertSym.odd_padic_eq, hilbertSym.odd_padic_unitPart_unitPart, hilbertSym.odd_padic_unitPart_mul_p_unitPart, hilbertSym.odd_padic_unitPart_mul_p_unitPart_mul_p}
 	\uses{def:Hilbert_symbol, def:padicUnitPart, def:epsilon, def:legendreSym}
 	\leanok
 Let $p$ be an odd prime and let $a, b \in (\Q_p)^\times$. Then
@@ -283,7 +283,7 @@ The Hilbert Symbol is bilinear in both variables, i.e. for all $a, a', b, b' \in
 
 
 \begin{proof}
-\uses{thm:padic_odd_p, thm:padic_2}
+\uses{thm:odd_padic_p, thm:padic_2}
 By symmetry, it is enough to show the first equality.
 If any of $a, a', b$ is zero, then both sides are zero. We will assume that $a,a',b \neq 0$.
 
@@ -293,7 +293,7 @@ the right-hand side is also $1$;
 if $a$ and $a'$ have different signs, then $(aa',b) = -1$ because $aa' < 0$, and $(a,b) = -(a',b)$,
 so the right-hand side is also $-1$.
 
-We now assume that $k=\Q_p$. Suppose first that $p$ is odd. By the formula in Theorem \ref{thm:padic_odd_p},
+We now assume that $k=\Q_p$. Suppose first that $p$ is odd. By the formula in Theorem \ref{thm:odd_padic_p},
 \begin{align*}
 (aa,b) = (-1)^{v_{aa'}v_b\epsilon(p)}\left(\dfrac{u_{aa'}}{p}\right)^{v_b}\left(\dfrac{u_b}{p}\right)^{v_{aa'}}=\\
 =(-1)^{v_a+v_{a'}v_b\epsilon(p)}\left(\left(\dfrac{u_{a}}{p}\right)\left(\dfrac{u_{a'}}{p}\right)\right)^{v_b}\left(\dfrac{u_b}{p}\right)^{v_a+v_{a'}}=\\
@@ -369,7 +369,7 @@ If \( \ell \) and \( \ell' \) are distinct and different from 2, one has \( (\el
 Let $a, b \in \Q^\times$. Then $\prod_{v \in V} (a, b)_v = 1$.
 \end{theorem}
 \begin{proof}
-	\uses{thm:almost_all_one, thm:real, thm:padic_odd_p, thm:padic_2, prop:hilbert_symbol_properties}
+	\uses{thm:almost_all_one, thm:real, thm:odd_padic_p, thm:padic_2, prop:hilbert_symbol_properties}
 	Follows immediately from the proof of Theorem \ref{thm:almost_all_one} and quadratic reciprocity,
 	which can be imported from \code{Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity}.
 	In all cases, the product is one.
@@ -441,7 +441,7 @@ since we can always add $\infty$ to $S$.
 The proof uses \code{Nat.infinite_setOf_prime_and_modEq}.
 
 \begin{proof}
-	\uses{def:Hilbert_symbol, thm:approximation, thm:real, thm:padic_odd_p, thm:padic_2,
+	\uses{def:Hilbert_symbol, thm:approximation, thm:real, thm:odd_padic_p, thm:padic_2,
 	prop:hilbert_symbol_properties, thm:product_formula, thm:padic_squares_open}
 	\leanok
 To show that the conditions are necesary, simply observe that 1. is Theorem \ref{thm:almost_all_one},
