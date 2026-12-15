@@ -576,7 +576,27 @@ lemma twoadic_unitPart_mul_two_unitPart_mul_two :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * 2) ((unitPart (Units.mk0 b hb)) * 2) =
       Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) * epsilon (unitPart (Units.mk0 b hb)) +
       omega (unitPart (Units.mk0 b hb)) + omega (unitPart (Units.mk0 a ha))) := by
-  sorry
+  set u := unitPart (Units.mk0 a ha) with hu
+  set v := unitPart (Units.mk0 b hb) with hv
+  have h1 : hilbertSym ((u : ℚ_[2]) * 2) (v * 2) = hilbertSym ((u : ℚ_[2]) * 2) (- u * v) := by
+    nth_rw 2 [← mul_right_square_eq (by norm_num : (2 : ℚ_[2]) ≠ 0)]
+    rw [show - (u : ℚ_[2]) * v * 2 ^ 2 = - ((u * 2) * (v * 2)) by ring, right_neg_mul]
+  have h2 : - u * v = unitPart (Units.mk0 (- a * b) (by aesop)) := by
+    have hval : (-(a * b : ℚ_[2])).valuation = a.valuation + b.valuation := by
+      rw [show -(a * b : ℚ_[2]) = (-1) * (a * b) by ring,
+        Padic.valuation_mul (by norm_num) (mul_ne_zero ha hb),
+        Padic.valuation_mul ha hb, show (-1 : ℚ_[2]) = ((-1 : ℚ) : ℚ_[2]) by norm_num,
+        Padic.valuation_ratCast]
+      norm_num
+    ext
+    push_cast
+    simp [neg_mul, u, v, unitPart, hval, zpow_add₀ (by norm_num : (2 : ℚ_[2]) ≠ 0)]
+    ring
+  have : epsilon (-1 : ℤ_[2]ˣ) = 1 := by simp [epsilon]; tauto
+  have : omega (-1 : ℤ_[2]ˣ) = 0 := by simp [omega]
+  rw_mod_cast [h1, h2, twoadic_unitPart_mul_two_unitPart (by aesop) (by aesop), ← h2,
+    Int.negOnePow_eq_iff, ← ZMod.intCast_eq_zero_iff_even]
+  grind [epsilon_hom_mod2, neg_eq_neg_one_mul, omega_hom_mod2]
 
 --reduce to (a, b) = (u_a * 2 ^ (v_2(a) mod 2), u_b * 2 ^ (v_2(b) mod 2))
 private lemma twoadic_eq_uniPart_mul_two_pow_valuation_mod_two :
