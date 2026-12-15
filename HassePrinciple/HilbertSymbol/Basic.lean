@@ -579,7 +579,7 @@ lemma twoadic_unitPart_mul_two_unitPart_mul_two :
   sorry
 
 --reduce to (a, b) = (u_a * 2 ^ (v_2(a) mod 2), u_b * 2 ^ (v_2(b) mod 2))
-private lemma twoadic_eq_uniPart_mul_two_pow_valuation_mod_two  :
+private lemma twoadic_eq_uniPart_mul_two_pow_valuation_mod_two :
     hilbertSym a b =
       hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * (2 : ℚ_[2]) ^ (a.valuation % 2))
         ((unitPart (Units.mk0 b hb) : ℚ_[2]) * (2 : ℚ_[2]) ^ (b.valuation % 2)) := by
