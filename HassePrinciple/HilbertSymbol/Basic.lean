@@ -6,6 +6,7 @@ Authors: Nirvana Coppola, María Inés de Frutos-Fernández
 module
 
 public import HassePrinciple.Padics.Lemmas
+public import HassePrinciple.QuadraticForm.Basic
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
 public import Mathlib.NumberTheory.PrimeCounting
 public import Mathlib.NumberTheory.LSeries.PrimesInAP
@@ -203,6 +204,24 @@ theorem eq_one_iff (ha : a ≠ 0) (hb : b ≠ 0) (hc : ¬IsSquare b) :
     rw [hnorm']
     ring
 
+open QuadraticForm in
+theorem eq_one_iff_represents_one {k : Type*} [Field k] [Invertible (2 : k)]
+    {w : Fin 2 → k} (hw0 : w 0 ≠ 0) (hw1 : w 1 ≠ 0) :
+    hilbertSym (w 0) (w 1) = 1 ↔ (weightedSumSquares k w).represents (1 : kˣ) := by
+  have hdef : hilbertSym (w 0 : k) (w 1) = 1 ↔
+      ∃ z x y : k, (z, x, y) ≠ (0, 0, 0) ∧ w 0 * x ^ 2 + w 1 * y ^ 2 - z ^ 2 = 0 := by
+    simp [hilbertSym, hw0, hw1]
+    grind
+  rw [hdef, (represents_iff_sub_isotropic ((QuadraticMap.nondegenerate_iff_map_basis_ne_zero
+    (weightedSumSquares_isOrthoᵢ_basisFun w)).mpr (by simp [hw0, hw1]))) 1,
+    ← QuadraticMap.represents_zero_iff_isotropic]
+  refine ⟨fun ⟨z, x, y, hne, hrep⟩ ↦
+      ⟨(![x, y], ![z]), ⟨by simpa [pow_two, Units.smul_def, sub_eq_add_neg] using hrep, by aesop⟩⟩,
+    fun ⟨x, ⟨hrep, hne⟩⟩ ↦
+      ⟨x.2 0, x.1 0, x.1 1, ?_, by simpa [pow_two, Units.smul_def, sub_eq_add_neg] using hrep⟩⟩
+  simp [Prod.ext_iff, funext_iff] at hne
+  grind
+
 /-- The Hilbert symbol of a and b (both nonzero) equals 1 if b is a square. -/
 @[simp]
 theorem eq_one_of_right_square (ha : a ≠ 0) (hb : b ≠ 0) : hilbertSym a (b ^ 2) = 1 := by
@@ -327,8 +346,6 @@ theorem right_minus_self_mul (ha : a ≠ 1) :
 lemma one_right (ha : a ≠ 0) : hilbertSym a 1 = 1 := by
   rw [← one_pow 2, eq_one_of_right_square ha one_ne_zero]
 
-section Bilin
-
 variable (k) in
 /-- We say that `HasBilinHilbertSym k` if the Hilbert symbol on `k` is bilinear, i.e., if
 `hilbertSym (a * a') b = hilbertSym a b * hilbertSym a' b` for all `a, a', b` in `k`.
@@ -337,11 +354,28 @@ Note that, by the commutativity property of the Hilbert symbol, this also implie
 class HasBilinHilbertSym : Prop where
   mul_left_eq {a a' b : k} : hilbertSym (a * a') b = hilbertSym a b * hilbertSym a' b
 
-lemma HasBilinHilbertSym.mul_right_eq [HasBilinHilbertSym k] :
-    hilbertSym a (b * b') = hilbertSym a b * hilbertSym a b' := by
+namespace HasBilinHilbertSym
+
+variable [HasBilinHilbertSym k]
+
+lemma mul_right_eq : hilbertSym a (b * b') = hilbertSym a b * hilbertSym a b' := by
   rw [comm, mul_left_eq, comm, comm (b := b')]
 
-end Bilin
+lemma prod_right_eq {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (f : ι → k) :
+    hilbertSym a (∏ i ∈ s, f i) = ∏ i ∈ s, hilbertSym a (f i) := by
+  by_cases ha : a = 0
+  · simp [hilbertSym, ha, zero_pow hs.card_ne_zero]
+  let h : k →* ℤ := {
+    toFun b      := hilbertSym a b
+    map_one'     := one_right ha
+    map_mul' _ _ := mul_right_eq }
+  exact map_prod h f s
+
+lemma prod_left_eq {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (f : ι → k) :
+    hilbertSym (∏ i ∈ s, f i) b = ∏ i ∈ s, hilbertSym (f i)  b := by
+  rw [comm, prod_right_eq (s := s) hs f, Finset.prod_congr rfl fun i hi ↦ comm]
+
+end HasBilinHilbertSym
 
 end Field
 
@@ -407,37 +441,31 @@ noncomputable instance : Fintype (IsLocalRing.ResidueField ℤ_[p]) :=
   Fintype.ofEquiv (ZMod p) (PadicInt.residueField (p := p)).symm.toEquiv
 
 /-- Main theorem for odd p, case v(a)=0, v(b)=0. -/
-lemma padic_odd_case00 (ha0 : a.valuation = 0) (hb0 : b.valuation = 0) :
-    (hilbertSym a b : ℚ) =
-      Int.negOnePow (valuation (a : ℚ_[p]) * valuation (b : ℚ_[p]) * epsilon (p2 hp2)) *
-      (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) ^ valuation (b : ℚ_[p]) *
-      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) ^ valuation (a : ℚ_[p])  := by
+lemma odd_padic_unitPart_unitPart :
+    hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[p]) (unitPart (Units.mk0 b hb)) = 1 := by
   sorry
 
 /-- Main theorem for odd p, case v(a)=1, v(b)=0. -/
-lemma padic_odd_case10 (ha1 : valuation (a : ℚ_[p]) = 1) (hb0 : valuation (b : ℚ_[p]) = 0) :
-    (hilbertSym a b : ℚ) =
-      Int.negOnePow (valuation (a : ℚ_[p]) * valuation (b : ℚ_[p]) * epsilon (p2 hp2)) *
-      (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) ^ (valuation (b : ℚ_[p])) *
-      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) ^ valuation (a : ℚ_[p]) := by
+lemma odd_padic_unitPart_mul_p_unitPart :
+    hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[p]) * p) ((unitPart (Units.mk0 b hb))) =
+      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) := by
   sorry
 
 /-- Main theorem for odd p, case v(a)=1, v(b)=1. -/
-lemma padic_odd_case11 (ha1 : valuation (a : ℚ_[p]) = 1) (hb1 : valuation (b : ℚ_[p]) = 1) :
-    (hilbertSym a b : ℚ) =
-    Int.negOnePow (valuation (a : ℚ_[p]) * valuation (b : ℚ_[p]) * epsilon (p2 hp2)) *
-      (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) ^ (valuation (b : ℚ_[p])) *
-      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) ^ valuation (a : ℚ_[p]) := by
+lemma odd_padic_unitPart_mul_p_unitPart_mul_p :
+    hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[p]) * p) ((unitPart (Units.mk0 b hb)) * p) =
+      Int.negOnePow (epsilon (p2 hp2)) * (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) *
+      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) := by
   sorry
 
 /-- If p is an odd prime and a, b are nonzero in ℚ_[p], then the Hilbert symbol (a, b)ₚ equals
-`(-1) ^ v(a) * v(b) * ε(p) ` times the product of the Legendre symbol of the unit part of a to v(b)
+(-1) ^ v(a) * v(b) * ε(p)  times the product of the Legendre symbol of the unit part of a to v(b)
 times the Legendre symbol of the unit part of b to v(a). -/
-theorem padic_odd_eq :
+theorem odd_padic_eq :
     (hilbertSym a b : ℚ) =
       Int.negOnePow (valuation (a : ℚ_[p]) * valuation (b : ℚ_[p]) * epsilon (p2 hp2)) *
       (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) ^ (valuation (b : ℚ_[p])) *
-      (legendreSym (unitPart (Units.mk0 b hb)  : ℤ_[p])) ^ valuation (a : ℚ_[p]):= by
+      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) ^ valuation (a : ℚ_[p]):= by
   sorry
 
 end odd
@@ -627,7 +655,7 @@ lemma eq_one_of_valuation_zero {p : ℕ} [Fact (Nat.Prime p)] (hp2 : p ≠ 2)
     {a b : ℚ} (ha : (a : ℚ_[p]) ≠ 0) (hb : (b : ℚ_[p]) ≠ 0)
     (hva : (a : ℚ_[p]).valuation = 0) (hvb : (b : ℚ_[p]).valuation = 0) :
     hilbertSym (a : ℚ_[p]) b = 1 := by
-  simp [← Rat.intCast_eq_one_iff, padic_odd_eq hp2 ha hb, hva, hvb]
+  simp [← Rat.intCast_eq_one_iff, odd_padic_eq hp2 ha hb, hva, hvb]
 
 /-- The Hilbert symbol of (numerator of a)*(denominator of a) and b is that of a and b. -/
 theorem num_mul_den_left {K : Type*} [Field K] [CharZero K] (a : ℚ) (b : K) :

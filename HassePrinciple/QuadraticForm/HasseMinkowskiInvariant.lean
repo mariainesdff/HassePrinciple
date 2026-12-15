@@ -6,13 +6,8 @@ Authors: Nirvana Coppola, María Inés de Frutos-Fernández, Chi-Yun Hsu
 module
 
 public import HassePrinciple.ForMathlib.LinearAlgebra.Determinant
-public import HassePrinciple.HilbertSymbol.Basic
-public import HassePrinciple.HilbertSymbol.ExistenceTheorem
-public import HassePrinciple.QuadraticForm.LowRank
 public import HassePrinciple.QuadraticForm.Chain
-public import HassePrinciple.NumberTheory.ApproximationTheorem
-public import Mathlib.LinearAlgebra.QuadraticForm.IsometryEquiv
-public import Mathlib.Data.Fin.Basic
+public import HassePrinciple.QuadraticForm.LowRank
 
 /-! # The Hasse-Minkowski invariant -/
 
