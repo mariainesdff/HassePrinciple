@@ -289,7 +289,7 @@ private lemma existence_disjoint (infty_not_mem_T : ∀ i : I, ereal i = 1) :
   · --case p ∈ S: LHR = 1 because x is a square, RHS = 1 because p ∉ T.
     have ⟨sqrt_x, hx⟩ := isSquare_x_of_p_mem_S hep hone disjoint_ST hpS hpq
     simp only [x, hx, ← pow_two, comm, ep_eq_one_of_mem_S_disjoint hep hone disjoint_ST hpS i]
-    rw [right_square_eq_one (by simp [ha])
+    rw [eq_one_of_right_square (by simp [ha])
       (by rw [← pow_ne_zero_iff two_ne_zero, pow_two, ← hx]; simp)]
   · --case p ∉ S: (x, a_i)ₚ = (legendreSym p a_i) ^ val_p(x).
     have hp2 : p.val ≠ 2 := by grind [Primes.coe_nat_inj p ⟨2, prime_two⟩, two_in_S a]
