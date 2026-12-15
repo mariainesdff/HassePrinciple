@@ -479,13 +479,6 @@ variable {a b : (ℚ_[2])} (ha : a ≠ 0) (hb : b ≠ 0)
 private lemma four_times_unit (x : (ZMod (2 ^ 3))ˣ) : 4 * x.val = 4 := by
   decide +revert
 
--- private lemma val_toZModPow_eq {n : ℕ} (x : ℤ_[2]ˣ) :
---     (toZModPow n) x.val = Units.map (toZModPow n).toMonoidHom x := rfl
-
--- private lemma castHom_eq_three_of_ne {x : (ZMod (2 ^ 3))ˣ} (hx : ¬ (x.val = 1 ∨ x.val = -3)) :
---     ZMod.castHom (by simp) (R := ZMod (2 ^ 2)) x.val = 3 := by
---   decide +revert
-
 private lemma eq_one_of_left_one_zmod_eight {x : ℤ_[2]ˣ} (y : ℤ_[2]ˣ)
     (h : (x : ℤ_[2]).toZModPow 3 = 1) : hilbertSym (x : ℚ_[2]) y = 1 := by
   have ⟨r, hr⟩ : IsSquare (x : ℤ_[2]) := by
@@ -608,8 +601,8 @@ private lemma _root_.Int.negOnePow_eq_mod_two : Int.negOnePow (epsilon (unitPart
   grind [Int.negOnePow_eq_iff]
 
 /-- If `a`, `b` are nonzero in `ℚ_[2]`, then the Hilbert symbol `(a, b)₂` equals
-`(-1) ^ (ε(u_a)ε(u_b) + v(a)ω(u_b) + v(b)ω(u_a))`, where `u_a`, `u_b` are the unit parts of `a`, `b`
-respectively. -/
+`(-1) ^ (ε(u_a)ε(u_b) + v(a)ω(u_b) + v(b)ω(u_a))`, where `u_a`, `u_b` are the unit parts of `a`,
+`b`. -/
 theorem twoadic_eq :
     hilbertSym a b = Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) *
       epsilon (unitPart (Units.mk0 b hb)) + valuation (a : ℚ_[2]) *

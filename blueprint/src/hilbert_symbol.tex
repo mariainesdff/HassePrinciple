@@ -131,50 +131,12 @@ For the statement of the theorem in the $p$-adic case, we need the following def
 	Let $u \in (\Z_2)^\times$. We define $\epsilon(u)$ to be the class modulo $2$ of $\dfrac{u-1}{2}$.
 \end{definition}
 
-\begin{proposition}
-	\label{prop:epsilon}
-	\lean{PadicInt.epsilon_eq_zero_or_one, PadicInt.epsilon_ne_zero_iff_eq_one, PadicInt.epsilon_hom_mod2,
-	PadicInt.epsilon_of_square}
-	\leanok
-	The function $\epsilon$ satisfies the following properties:
-	\begin{itemize}
-		\item $\epsilon$ takes only the values $0$ or $1$;
-		\item as a map to $\Z/2\Z$, $\epsilon$ is a group homomorphism;
-		\item if $u$ is a square, then $\epsilon(u) = 0$.
-	\end{itemize}
-\end{proposition}
-
-\begin{proof}
-	\leanok
-	Trivial from the definition.
-\end{proof}
-
 \begin{definition}
 	\label{def:omega}
 	\lean{PadicInt.omega}
 	\leanok
 	Let $u \in (\Z_2)^\times$. We define $\omega(u)$ to be the class modulo $2$ of $\dfrac{u^2-1}{8}$.
 \end{definition}
-
-\begin{proposition}
-	\label{prop:omega}
-	\lean{PadicInt.omega_eq_zero_or_one, PadicInt.omega_ne_zero_iff_eq_one, PadicInt.omega_hom_mod2,
-	PadicInt.omega_of_square}
-	\leanok
-	The function $\omega$ satisfies the following properties:
-	\begin{itemize}
-		\item $\omega$ takes only the values $0$ or $1$;
-		\item as a map to $\Z/2\Z$, $\omega$ is a group homomorphism;
-		\item if $u$ is a square, then $\omega(u) = 0$.
-	\end{itemize}
-\end{proposition}
-
-
-\begin{proof}
-	\leanok
-	Trivial from the definition.
-\end{proof}
-
 
 
 For the proof, we will need the following lemma.
@@ -251,7 +213,7 @@ Let $x,y \in (\Q_2)^\times$. Then
 \end{theorem}
 
 \begin{proof}
-	\uses{prop:epsilon, prop:omega, prop:hilbert_symbol_properties, lem:nontrivialzero, lem:multivariable_hensel}
+	\uses{prop:hilbert_symbol_properties, lem:nontrivialzero, lem:multivariable_hensel}
 	Similarly to the previous case, we can assume that $v_a, v_b \in \{0, 1\}$.
 
 	\noindent\textbf{Case 1} Suppose $v_a=v_b=0$. Then $a=u_a$ and $b=u_b$ are units. The claim is
