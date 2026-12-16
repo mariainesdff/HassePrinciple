@@ -578,9 +578,8 @@ lemma twoadic_unitPart_mul_two_unitPart :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * 2) ((unitPart (Units.mk0 b hb))) =
       Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) * epsilon (unitPart (Units.mk0 b hb)) +
       omega (unitPart (Units.mk0 b hb))) := by
-  rw [twoadic_mul, twoadic_unitPart_unitPart, twoadic_two_unitPart]
-  grind [Int.negOnePow_eq_iff]
-  sorry
+  rw [twoadic_mul, twoadic_unitPart_unitPart, twoadic_two_unitPart, Int.negOnePow_add, mul_comm]
+  exact_mod_cast rfl
 
 /-- Given `a`, `b` in `ℚ_[2]`, the Hilbert Symbol of the unit part of `a` times `2`and `b` times
 `2` is `-1` to the power of `ε` of the unit part of `a` times `ε` of the unit part of `b` plus `ω`
