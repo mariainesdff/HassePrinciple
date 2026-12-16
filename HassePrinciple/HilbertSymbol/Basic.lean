@@ -565,14 +565,39 @@ private lemma twoadic_two_unitPart :
       Int.negOnePow (omega (unitPart (Units.mk0 b hb))) := by
   simp only [omega]
   split_ifs with h
-  · sorry
+  · rcases h with h | h
+    · have h' : (toZModPow 3) (unitPart (Units.mk0 b hb)).val =
+        Units.map (toZModPow 3).toMonoidHom (unitPart (Units.mk0 b hb)) := rfl
+      simp only [h, Nat.reducePow, Units.val_one] at h'
+      have hsq : IsSquare ((toZModPow 3) (unitPart (Units.mk0 b hb)).val) := ⟨1, by grind⟩
+      have nedvd : ¬ (2 ∣ (unitPart (Units.mk0 b hb)).val) :=
+        Irreducible.not_dvd_unit _ PadicInt.irreducible_p
+      have ⟨k, hk⟩ := PadicInt.isSquare_of_zmodPow nedvd hsq
+      rw [hk, ← pow_two, coe_pow, eq_one_of_right_square (by aesop) (by aesop), Int.negOnePow_zero,
+        Units.val_one]
+    sorry
   revert h
   contrapose!
   intro h
   simp only [Int.negOnePow_one, Units.val_neg, Units.val_one, Int.reduceNeg] at h
   rw [← eq_one_iff_ne_neg_one (by aesop) (by aesop),
     eq_one_iff_exists_solution (by aesop) (by aesop)] at h
-  sorry
+  obtain ⟨z, x, y, hnonzero, heq⟩ := h
+  have ⟨z, y, x, hsol⟩ := exists_nontrivial_units_zero (by grind : x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) heq
+  have eq_mod8 := congr_arg (toZModPow 3) hsol
+  have h' (u : ℤ_[2]ˣ) : toZModPow 3 u.val ^ 2 = 1 := by
+    have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom u)
+    simp [← Units.val_inj] at this
+    aesop
+  simp only [Nat.reducePow, Nat.cast_ofNat, map_sub, map_pow, h', map_mul, mul_one,
+    map_zero] at eq_mod8
+  rw [sub_eq_zero] at eq_mod8
+  symm at eq_mod8
+  have squares : ∀ x' : ZMod (2 ^ 3), x' ^ 2 = 0 ∨ x' ^ 2 = 1 ∨ x' ^ 2 = 4 := by decide
+  rcases squares ((toZModPow 3) x) with hs | hs | hs
+  all_goals
+    simp [map_ofNat (toZModPow 3), hs] at eq_mod8
+    aesop
 
 private lemma twoadic_mul :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * 2) ((unitPart (Units.mk0 b hb))) =
