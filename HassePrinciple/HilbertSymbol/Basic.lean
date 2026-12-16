@@ -563,6 +563,15 @@ lemma twoadic_unitPart_unitPart :
 private lemma twoadic_two_unitPart :
     hilbertSym (2 : ℚ_[2]) ((unitPart (Units.mk0 b hb))) =
       Int.negOnePow (omega (unitPart (Units.mk0 b hb))) := by
+  simp only [omega]
+  split_ifs with h
+  · sorry
+  revert h
+  contrapose!
+  intro h
+  simp only [Int.negOnePow_one, Units.val_neg, Units.val_one, Int.reduceNeg] at h
+  rw [← eq_one_iff_ne_neg_one (by aesop) (by aesop),
+    eq_one_iff_exists_solution (by aesop) (by aesop)] at h
   sorry
 
 private lemma twoadic_mul :
