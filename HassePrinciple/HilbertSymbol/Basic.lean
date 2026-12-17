@@ -610,13 +610,27 @@ private lemma twoadic_mul :
     · rw [mul_comm, left_mul_eq_of_eq_one h]
     grind [left_mul_eq_of_eq_one h]
   have heq3 : (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ) ∨
-      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (-3 : ℤ) := by sorry
+      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (-3 : ℤ) := by
+    have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom (unitPart (Units.mk0 b hb)))
+    simp [twoadic_two_unitPart, omega, Int.negOnePow] at h
+    simp [← Units.val_inj] at this h
+    tauto
   have heq1 : (toZModPow 2) (unitPart (Units.mk0 a ha)).val = (-1 : ℤ) ∧
-      (toZModPow 2) (unitPart (Units.mk0 b hb)).val = (-1 : ℤ) := by sorry
+      (toZModPow 2) (unitPart (Units.mk0 b hb)).val = (-1 : ℤ) := by
+    have := ZMod.units_four (Units.map (toZModPow 2).toMonoidHom (unitPart (Units.mk0 a ha)))
+    have := ZMod.units_four (Units.map (toZModPow 2).toMonoidHom (unitPart (Units.mk0 b hb)))
+    simp [twoadic_unitPart_unitPart, Int.negOnePow] at h
+    simp [← Units.val_inj] at *
+    tauto
   have heq1' : ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = (-1 : ℤ) ∨
       (toZModPow 3) (unitPart (Units.mk0 a ha)).val = (3 : ℤ)) ∧
       ((toZModPow 3) (unitPart (Units.mk0 b hb)).val = (-1 : ℤ) ∨
-      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ)) := by sorry
+      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ)) := by
+    have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom (unitPart (Units.mk0 a ha)))
+    have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom (unitPart (Units.mk0 b hb)))
+    simp [← Units.val_inj] at *
+    --this should be more trivial
+    sorry
   have h' : ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = (-1 : ℤ) ∧
       (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ)) ∨
       ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = (3 : ℤ) ∧
