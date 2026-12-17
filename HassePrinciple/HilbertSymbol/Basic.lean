@@ -5,6 +5,7 @@ Authors: Nirvana Coppola, María Inés de Frutos-Fernández
 -/
 module
 
+public import HassePrinciple.ForMathlib.Data.Nat.Prime.Defs
 public import HassePrinciple.Padics.Lemmas
 public import HassePrinciple.QuadraticForm.Basic
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
@@ -633,8 +634,8 @@ end Padic
 -/
 open Filter Int Nat
 
-/-- The instance that provides the fact that an element of type Nat.Primes is prime. -/
-scoped instance fact_prime (p : Nat.Primes) : Fact (Nat.Prime p) := fact_iff.mpr p.property
+/-- The instance that provides the fact that an element of type Nat.Primes' is prime. -/
+scoped instance fact_prime (p : Nat.Primes') : Fact (Nat.Prime p) := fact_iff.mpr p.prime
 
 /-- A property that a rational number is either equal to -1 or a natural prime. -/
 abbrev IsNegOneOrPrime (a : ℚ) : Prop := a = -1 ∨ ∃ r : ℕ, r.Prime ∧ (a : ℚ) = r
@@ -671,8 +672,9 @@ theorem num_mul_den_right {K : Type*} [Field K] [CharZero K] (a : K) (b : ℚ) :
 is 1 for all but finitely many primes. Then, for all but finitely many primes, the Hilbert symbol
 of a and (numerator of b)*(denominator of b) is 1. -/
 theorem sign_mul_num_den {a : ℚˣ} (ha : ∀ (d : ℚˣ) (_ : IsNegOneOrPrime d),
-      ∀ᶠ (p : Primes) in cofinite, hilbertSym (a : ℚ_[p]) d = 1) (b : ℚˣ) :
-    ∀ᶠ (q : Primes) in cofinite, hilbertSym (a : ℚ_[q]) (sign (b.val.num * b.val.den) : ℚ) = 1 := by
+      ∀ᶠ (p : Primes') in cofinite, hilbertSym (a : ℚ_[p]) d = 1) (b : ℚˣ) :
+      ∀ᶠ (q : Primes') in cofinite,
+        hilbertSym (a : ℚ_[q]) (sign (b.val.num * b.val.den) : ℚ) = 1 := by
   rcases sign_trichotomy (b.val.num * b.val.den) with h1 | h0 | hneg1
   · simp only [h1, Int.cast_one, Rat.cast_one]
     exact Eventually.of_forall (fun q ↦ one_right (by simp))
@@ -683,15 +685,15 @@ theorem sign_mul_num_den {a : ℚˣ} (ha : ∀ (d : ℚˣ) (_ : IsNegOneOrPrime 
 the Hilbert symbol of a and d is 1 for all but finitely many primes. Then, for all but finitely
 many primes, the Hilbert symbol of a and b is 1. -/
 theorem natCast {a : ℚˣ} (ha : ∀ (d : ℚˣ) (_ : IsNegOneOrPrime d),
-      ∀ᶠ (p : Primes) in cofinite, hilbertSym (a : ℚ_[p]) d = 1) {b : ℕ} (hb : b ≠ 0) :
-    ∀ᶠ (p : Primes) in cofinite, hilbertSym (a : ℚ_[p]) b = 1 := by
+      ∀ᶠ (p : Primes') in cofinite, hilbertSym (a : ℚ_[p]) d = 1) {b : ℕ} (hb : b ≠ 0) :
+    ∀ᶠ (p : Primes') in cofinite, hilbertSym (a : ℚ_[p]) b = 1 := by
   induction b using UniqueFactorizationMonoid.induction_on_prime with
   | h₁ => tauto
   | h₂ x hx =>
     obtain rfl : x = 1 := Nat.isUnit_iff.mp hx
     exact Eventually.of_forall (fun q ↦ one_right (by simp [a.ne_zero]))
   | h₃ m p' hm1 hp' hm2 =>
-    have hBase : ∀ᶠ q : Primes in cofinite, hilbertSym (a : ℚ_[q]) p' = 1 :=
+    have hBase : ∀ᶠ q : Primes' in cofinite, hilbertSym (a : ℚ_[q]) p' = 1 :=
       ha (Units.mk0 (p' : ℚ) (by exact_mod_cast hp'.ne_zero))
         (Or.inr ⟨p', prime_iff.mpr hp', by simp⟩)
     filter_upwards [eventually_and.mpr ⟨hm2 hm1, hBase⟩] with q ⟨hq1, hq2⟩
@@ -701,7 +703,7 @@ namespace eventually_one
 
 /-- For all but finitely many primes, the Hilbert symbol of -1 and -1 is 1. -/
 theorem of_neg_one_of_neg_one :
-    ∀ᶠ (p : Primes) in cofinite, hilbertSym ((-1 : ℚ) : ℚ_[p]) ((-1 : ℚ)) = 1 := by
+    ∀ᶠ (p : Primes') in cofinite, hilbertSym ((-1 : ℚ) : ℚ_[p]) ((-1 : ℚ)) = 1 := by
   apply (Set.finite_singleton ⟨2, prime_two⟩).subset
   intro ⟨p, hp⟩ hne
   by_contra hcon
@@ -713,32 +715,31 @@ theorem of_neg_one_of_neg_one :
     (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inl rfl))
     (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inl rfl)))
 
-/-- Fix b a prime. For all but finitely many primes, the Hilbert symbol of -1 and b is 1. -/
-theorem of_neg_one_of_prime {b : ℕ} (hb : Nat.Prime b) :
-    ∀ᶠ (p : Primes) in cofinite, hilbertSym ((-1 : ℚ) : ℚ_[p]) (b : ℚ) = 1 := by
-  refine (Set.toFinite ({⟨2, prime_two⟩, ⟨b, hb⟩} : Set Primes)).subset ?_
-  intro ⟨p, hp⟩ hne
-  by_contra hcon
-  have hpr : p ≠ b := fun h ↦ hcon (by subst h; tauto)
-  have hp2 : p ≠ 2 := by
-    intro h2
-    exact hcon (Set.mem_insert_iff.mpr (Or.inl (Subtype.ext h2)))
-  have hfact : Fact (Nat.Prime p) := ⟨hp⟩
-  exact hne (eq_one_of_valuation_zero hp2
+lemma neg_one_prime_eq_one {b p : ℕ} [Fact (Nat.Prime p)] (hb : Nat.Prime b) (hp2 : p ≠ 2)
+    (hpb : p ≠ b) : hilbertSym ((-1 : ℚ) : ℚ_[p]) (b : ℚ) = 1 :=
+  eq_one_of_valuation_zero hp2
     (IsNegOneOrPrime.valuation_ne_zero (Or.inl rfl))
     (IsNegOneOrPrime.valuation_ne_zero (Or.inr ⟨b, hb, rfl⟩))
     (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inl rfl))
-    (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inr ⟨b, hb, rfl, hpr⟩)))
+    (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inr ⟨b, hb, rfl, hpb⟩))
+
+/-- Fix b a prime. For all but finitely many primes, the Hilbert symbol of -1 and b is 1. -/
+theorem of_neg_one_of_prime {b : ℕ} (hb : Nat.Prime b) :
+    ∀ᶠ (p : Primes') in cofinite, hilbertSym ((-1 : ℚ) : ℚ_[p]) (b : ℚ) = 1 := by
+  refine (Set.toFinite ({⟨2, prime_two⟩, ⟨b, hb⟩} : Set Primes')).subset (fun p hne ↦ ?_)
+  by_contra hcon
+  simp only [Set.mem_insert_iff, Primes'.ext_iff, Set.mem_singleton_iff, not_or] at hcon
+  exact hne (neg_one_prime_eq_one hb hcon.left hcon.right)
 
 /-- Given primes a and b, for all but finitely many primes, the Hilbert symbol of a and b is 1. -/
 theorem of_prime_of_prime {a b : ℕ} (ha : Nat.Prime a) (hb : Nat.Prime b) :
-    ∀ᶠ (p : Primes) in cofinite, hilbertSym ((a : ℚ) : ℚ_[p]) (b : ℚ) = 1 := by
-  refine (Set.toFinite ({⟨2, prime_two⟩, ⟨a, ha⟩, ⟨b, hb⟩} : Set Primes)).subset ?_
-  intro ⟨p, hp⟩ hne
+    ∀ᶠ (p : Primes') in cofinite, hilbertSym ((a : ℚ) : ℚ_[p]) (b : ℚ) = 1 := by
+  refine (Set.toFinite ({⟨2, prime_two⟩, ⟨a, ha⟩, ⟨b, hb⟩} : Set Primes')).subset ?_
+  intro p hne
   by_contra hcon
-  have : Fact (Nat.Prime p) := ⟨hp⟩
-  exact hne (eq_one_of_valuation_zero
-    (fun h2 ↦ hcon (Set.mem_insert_iff.mpr (Or.inl (Subtype.ext h2))))
+  simp only [Set.mem_insert_iff, Primes'.ext_iff, Set.mem_singleton_iff, not_or] at hcon
+  have : Fact (Nat.Prime p) := ⟨p.prime⟩
+  exact hne (eq_one_of_valuation_zero (by tauto)
     (IsNegOneOrPrime.valuation_ne_zero (Or.inr ⟨a, ha, rfl⟩))
     (IsNegOneOrPrime.valuation_ne_zero (Or.inr ⟨b, hb, rfl⟩))
     (Padic.valuation_eq_zero_of_neg_one_or_prime (Or.inr ⟨a, ha, rfl, by grind⟩))
@@ -747,7 +748,7 @@ theorem of_prime_of_prime {a b : ℕ} (ha : Nat.Prime a) (hb : Nat.Prime b) :
 /-- Suppose a and b are each either -1 or prime. Then for all but finitely many primes,
 the Hilbert symbol of a and b is 1. -/
 theorem of_IsNegOneOrPrime {a b : ℚˣ} (ha : IsNegOneOrPrime a) (hb : IsNegOneOrPrime b) :
-    ∀ᶠ (p : Primes) in cofinite, hilbertSym (a : ℚ_[p]) b = 1 := by
+    ∀ᶠ (p : Primes') in cofinite, hilbertSym (a : ℚ_[p]) b = 1 := by
   rcases ha with ha | ⟨r, hr, ha⟩ <;> rcases hb with hb | ⟨q, hq, hb⟩
   · simpa [ha, hb] using of_neg_one_of_neg_one
   · simpa [ha, hb] using of_neg_one_of_prime hq
@@ -758,11 +759,11 @@ theorem of_IsNegOneOrPrime {a b : ℚˣ} (ha : IsNegOneOrPrime a) (hb : IsNegOne
 the Hilbert symbol of a and d is 1 for all but finitely many primes. Then, for all but finitely
 many primes, the Hilbert symbol of b and a is 1. -/
 theorem almost_all_one_left {a : ℚˣ} (ha : ∀ (d : ℚˣ) (_ : IsNegOneOrPrime d),
-      ∀ᶠ (p : Primes) in cofinite, hilbertSym (a : ℚ_[p]) d = 1) (b : ℚˣ) :
-    ∀ᶠ (p : Primes) in cofinite, hilbertSym (a : ℚ_[p]) (b : ℚ_[p]) = 1 := by
+      ∀ᶠ (p : Primes') in cofinite, hilbertSym (a : ℚ_[p]) d = 1) (b : ℚˣ) :
+    ∀ᶠ (p : Primes') in cofinite, hilbertSym (a : ℚ_[p]) (b : ℚ_[p]) = 1 := by
   set N := (b : ℚ).num
   set D := (b : ℚ).den
-  have h_nat : ∀ᶠ p : Primes in cofinite, hilbertSym (a : ℚ_[p]) ((N * D).natAbs : ℚ) = 1 :=
+  have h_nat : ∀ᶠ p : Primes' in cofinite, hilbertSym (a : ℚ_[p]) ((N * D).natAbs : ℚ) = 1 :=
     natCast ha (natAbs_ne_zero.mpr (mul_ne_zero (Rat.num_ne_zero.mpr b.ne_zero)
       (ofNat_ne_zero.mpr (b : ℚ).den_ne_zero)))
   filter_upwards [sign_mul_num_den ha b, h_nat] with p hsignND hnatND
@@ -776,17 +777,17 @@ end eventually_one
 open eventually_one in
 /-- For all but finitely many primes `p`, the Hilbert symbol of `a` and `b` at `p` is `1`. -/
 theorem almost_all_one (a b : ℚˣ) :
-    ∀ᶠ (p : Primes) in cofinite, hilbertSym (a : ℚ_[p]) b = 1 := by
+    ∀ᶠ (p : Primes') in cofinite, hilbertSym (a : ℚ_[p]) b = 1 := by
   suffices hreduction : ∀ (c d : ℚˣ) (hc : IsNegOneOrPrime c) (hd : IsNegOneOrPrime d),
-      (∀ᶠ (p : Primes) in cofinite, hilbertSym (c : ℚ_[p]) d = 1) by
+      (∀ᶠ (p : Primes') in cofinite, hilbertSym (c : ℚ_[p]) d = 1) by
     have one_reduced_general {c₀ : ℚˣ}
-        (hc : ∀ (d : ℚˣ) (_ : IsNegOneOrPrime d), ∀ᶠ p : Primes in cofinite,
+        (hc : ∀ (d : ℚˣ) (_ : IsNegOneOrPrime d), ∀ᶠ p : Primes' in cofinite,
           hilbertSym (c₀ : ℚ_[p]) d = 1) (b' : ℚˣ) :
-        ∀ᶠ p : Primes in cofinite, hilbertSym (b' : ℚ_[p]) c₀ = 1 := by
+        ∀ᶠ p : Primes' in cofinite, hilbertSym (b' : ℚ_[p]) c₀ = 1 := by
       filter_upwards [almost_all_one_left hc b'] with p hp
       rw [comm, hp]
     have hbase_b (d : ℚˣ) (hd : IsNegOneOrPrime d) :
-        ∀ᶠ p : Primes in cofinite, hilbertSym (b : ℚ_[p]) d = 1 := by
+        ∀ᶠ p : Primes' in cofinite, hilbertSym (b : ℚ_[p]) d = 1 := by
       filter_upwards [almost_all_one_left (fun _ he ↦ hreduction _ _ hd he) b] with p hp
       rw [comm, hp]
     exact one_reduced_general hbase_b a
@@ -794,7 +795,7 @@ theorem almost_all_one (a b : ℚˣ) :
 
 /-- The product of the Hilbert symbols at all places equals 1. -/
 theorem prod_eq_one (a b : ℚˣ) :
-    hilbertSym (a : ℝ) b * (∏ᶠ (p : Primes), hilbertSym (a : ℚ_[p]) b) = 1 := by
+    hilbertSym (a : ℝ) b * (∏ᶠ (p : Primes'), hilbertSym (a : ℚ_[p]) b) = 1 := by
   sorry
 
 end hilbertSym

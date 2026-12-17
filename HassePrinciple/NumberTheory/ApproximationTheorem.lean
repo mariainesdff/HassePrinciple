@@ -5,6 +5,7 @@ Authors: Nirvana Coppola, María Inés de Frutos-Fernández
 -/
 module
 
+public import HassePrinciple.ForMathlib.Data.Nat.Prime.Defs
 public import Mathlib.NumberTheory.Padics.PadicNumbers
 public import Mathlib.Topology.Algebra.Group.Units
 public import Mathlib.Topology.Algebra.IsOpenUnits
@@ -17,21 +18,21 @@ noncomputable section
 
 namespace Rat
 
-local instance (p : Nat.Primes) : Fact (Nat.Prime p) :=
-  fact_iff.mpr p.property
+local instance (p : Nat.Primes') : Fact (Nat.Prime p) :=
+  fact_iff.mpr p.prime
 
 open Padic ContinuousMulEquiv
 
 /-- Given a finite set of places and a point in the product of the completions of ℚ at those places,
 there exists a rational number that is arbitrarily close to the given point at all those places. -/
-theorem approximation' {S : Finset Nat.Primes} {ε : ℝ} (hε : ε > 0)
+theorem approximation' {S : Finset Nat.Primes'} {ε : ℝ} (hε : ε > 0)
     (y : ℝ × (Π p : S, ℚ_[p])) :
     ∃ x : ℚ, ‖y.1 - x‖ + Finset.sum (Finset.attach S) (fun n ↦ ‖y.2 n - x‖) < ε := by
   sorry
 
 /-- The finite embedding of ℚ into the product of the completions of ℚ at a finite set of places
 (which includes ℝ). -/
-abbrev finiteEmbedding (S : Finset Nat.Primes) : ℚ →+* ℝ × (Π p : S, ℚ_[p]) where
+abbrev finiteEmbedding (S : Finset Nat.Primes') : ℚ →+* ℝ × (Π p : S, ℚ_[p]) where
   toFun x   := ⟨algebraMap ℚ ℝ x, fun p ↦ (algebraMap ℚ ℚ_[p]) x⟩
   map_one'  := by aesop
   map_mul'  := by aesop
@@ -39,11 +40,11 @@ abbrev finiteEmbedding (S : Finset Nat.Primes) : ℚ →+* ℝ × (Π p : S, ℚ
   map_add'  := by aesop
 
 /-- The approximation theorem can be restated as saying that the finite embedding is dense. -/
-theorem approximation (S : Finset Nat.Primes) :
+theorem approximation (S : Finset Nat.Primes') :
     Dense (Set.range (finiteEmbedding S)) := by
   sorry
 
-theorem approximation_units (S : Finset Nat.Primes) :
+theorem approximation_units (S : Finset Nat.Primes') :
     Dense (Set.range (Units.map (finiteEmbedding S).toMonoidHom)) := by
   have h : IsOpenUnits (ℝ × ((p : ↥S) → ℚ_[p])) := inferInstance
   rw [isOpenUnits_iff] at h
