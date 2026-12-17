@@ -604,38 +604,56 @@ private lemma twoadic_mul :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * 2) ((unitPart (Units.mk0 b hb))) =
       hilbertSym (2 : ℚ_[2]) ((unitPart (Units.mk0 b hb))) *
         hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[2]) ((unitPart (Units.mk0 b hb))) := by
-  by_cases h : hilbertSym (2 : ℚ_[2]) ((unitPart (Units.mk0 b hb))) = 1 ∨
-    hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[2]) ((unitPart (Units.mk0 b hb))) = 1
+  set u := unitPart (Units.mk0 a ha)
+  set v := unitPart (Units.mk0 b hb)
+  by_cases h : hilbertSym (2 : ℚ_[2]) v = 1 ∨
+    hilbertSym (u : ℚ_[2]) v = 1
   · rcases h with h | h
     · rw [mul_comm, left_mul_eq_of_eq_one h]
     grind [left_mul_eq_of_eq_one h]
-  have heq3 : (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ) ∨
-      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (-3 : ℤ) := by
+  have heq3 : (toZModPow 3) v.val = (3 : ℤ) ∨
+      (toZModPow 3) v.val = (-3 : ℤ) := by
     have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom (unitPart (Units.mk0 b hb)))
-    simp [twoadic_two_unitPart, omega, Int.negOnePow] at h
+    simp [u, v, twoadic_two_unitPart, omega, Int.negOnePow] at h
     simp [← Units.val_inj] at this h
     tauto
-  have heq1 : (toZModPow 2) (unitPart (Units.mk0 a ha)).val = (-1 : ℤ) ∧
-      (toZModPow 2) (unitPart (Units.mk0 b hb)).val = (-1 : ℤ) := by
-    have := ZMod.units_four (Units.map (toZModPow 2).toMonoidHom (unitPart (Units.mk0 a ha)))
-    have := ZMod.units_four (Units.map (toZModPow 2).toMonoidHom (unitPart (Units.mk0 b hb)))
-    simp [twoadic_unitPart_unitPart, Int.negOnePow] at h
-    simp [← Units.val_inj] at *
-    tauto
-  have heq1' : ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = (-1 : ℤ) ∨
-      (toZModPow 3) (unitPart (Units.mk0 a ha)).val = (3 : ℤ)) ∧
-      ((toZModPow 3) (unitPart (Units.mk0 b hb)).val = (-1 : ℤ) ∨
-      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ)) := by
-    have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom (unitPart (Units.mk0 a ha)))
-    have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom (unitPart (Units.mk0 b hb)))
-    simp [← Units.val_inj] at *
-    --this should be more trivial
-    sorry
+  have heq1 : ((toZModPow 3) u.val = (-1 : ℤ) ∨
+      (toZModPow 3) u.val = (3 : ℤ)) ∧
+      ((toZModPow 3) v.val = (-1 : ℤ) ∨
+      (toZModPow 3) v.val = (3 : ℤ)) := by
+    simp only [twoadic_unitPart_unitPart, Int.negOnePow, mul_ite, Nat.reducePow,
+      RingHom.toMonoidHom_eq_coe, ← Units.val_inj, Units.coe_map, MonoidHom.coe_ofClass,
+      Units.val_one, mul_zero, mul_one, pow_ite, zpow_ofNat, pow_zero, pow_one, Units.val_eq_one,
+      ite_eq_left_iff, Units.val_neg, Int.reduceNeg, reduceCtorEq, imp_false, Decidable.not_not,
+      not_or, not_imp, v, u] at h
+    have := ZMod.units_four (Units.map (toZModPow 2).toMonoidHom u)
+    have := ZMod.units_four (Units.map (toZModPow 2).toMonoidHom v)
+    have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom u)
+    have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom v)
+    have cast_u :
+        ZMod.castHom (by simp) (R := ZMod (2 ^ 2)) (Units.map (toZModPow 3).toMonoidHom u).val =
+        (Units.map (toZModPow 2).toMonoidHom u).val := by
+      simp [ZMod.castHom, ← PadicInt.zmod_cast_comp_toZModPow 2 3 (by norm_num)]
+    have cast_v :
+        ZMod.castHom (by simp) (R := ZMod (2 ^ 2)) (Units.map (toZModPow 3).toMonoidHom v).val =
+        (Units.map (toZModPow 2).toMonoidHom v).val := by
+      simp [ZMod.castHom, ← PadicInt.zmod_cast_comp_toZModPow 2 3 (by norm_num)]
+    simp only [Nat.reducePow, Int.cast_ofNat, Int.reduceNeg, Int.cast_neg,
+      RingHom.toMonoidHom_eq_coe, ← Units.val_inj, Units.coe_map, MonoidHom.coe_ofClass,
+      Units.val_one, Units.val_neg, ZMod.castHom_apply, Int.cast_one] at *
+    generalize (toZModPow 2) (unitPart (Units.mk0 a ha)).val = x at *
+    generalize (toZModPow 2) (unitPart (Units.mk0 b hb)).val = y at *
+    have : x = -1 ∧ y = -1 := by tauto
+    rw [← cast_u, ← cast_v] at this
+    revert this
+    generalize (toZModPow 3) (unitPart (Units.mk0 a ha)).val = x
+    generalize (toZModPow 3) (unitPart (Units.mk0 b hb)).val = y
+    decide +revert
   have h' : ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = (-1 : ℤ) ∧
       (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ)) ∨
       ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = (3 : ℤ) ∧
       (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ)) := by
-    revert heq3 heq1'
+    revert heq3 heq1
     generalize (toZModPow 3) (unitPart (Units.mk0 a ha)).val = u
     generalize (toZModPow 3) (unitPart (Units.mk0 b hb)).val = v
     decide +revert
