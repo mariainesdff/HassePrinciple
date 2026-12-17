@@ -575,6 +575,7 @@ private lemma twoadic_two_unitPart :
       have ⟨k, hk⟩ := PadicInt.isSquare_of_zmodPow nedvd hsq
       rw [hk, ← pow_two, coe_pow, eq_one_of_right_square (by aesop) (by aesop), Int.negOnePow_zero,
         Units.val_one]
+    --multivar hensel
     sorry
   revert h
   contrapose!
@@ -603,6 +604,11 @@ private lemma twoadic_mul :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * 2) ((unitPart (Units.mk0 b hb))) =
       hilbertSym (2 : ℚ_[2]) ((unitPart (Units.mk0 b hb))) *
         hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[2]) ((unitPart (Units.mk0 b hb))) := by
+  by_cases h : hilbertSym (2 : ℚ_[2]) ((unitPart (Units.mk0 b hb))) = 1 ∨
+    hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[2]) ((unitPart (Units.mk0 b hb))) = 1
+  · rcases h with h | h
+    · rw [mul_comm, left_mul_eq_of_eq_one h]
+    grind [left_mul_eq_of_eq_one h]
   sorry
 
 /-- Given `a`, `b` in `ℚ_[2]`, the Hilbert Symbol of the unit part of `a` times `2`and `b` is `-1`
