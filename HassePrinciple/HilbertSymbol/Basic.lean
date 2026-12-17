@@ -625,6 +625,13 @@ private lemma twoadic_mul :
     generalize (toZModPow 3) (unitPart (Units.mk0 a ha)).val = u
     generalize (toZModPow 3) (unitPart (Units.mk0 b hb)).val = v
     decide +revert
+  simp only [not_or, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, coe_eq_zero, Units.ne_zero,
+    ← eq_neg_one_iff_not_one, Int.reduceNeg] at h
+  simp only [h.1, Int.reduceNeg, h.2, mul_neg, mul_one, neg_neg, ne_eq, mul_eq_zero, coe_eq_zero,
+    Units.ne_zero, OfNat.ofNat_ne_zero, or_self, not_false_eq_true, eq_one_iff_exists_solution,
+    Prod.mk.injEq, not_and]
+  rcases h' with h' | h'
+  · sorry
   sorry
 
 /-- Given `a`, `b` in `ℚ_[2]`, the Hilbert Symbol of the unit part of `a` times `2`and `b` is `-1`
