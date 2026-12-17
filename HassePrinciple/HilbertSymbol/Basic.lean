@@ -609,6 +609,22 @@ private lemma twoadic_mul :
   · rcases h with h | h
     · rw [mul_comm, left_mul_eq_of_eq_one h]
     grind [left_mul_eq_of_eq_one h]
+  have heq3 : (toZModPow 3) (unitPart (Units.mk0 b hb)).val = 3 ∨
+    (toZModPow 3) (unitPart (Units.mk0 b hb)).val = -3 := by sorry
+  have heq1 : (toZModPow 2) (unitPart (Units.mk0 a ha)).val = -1 ∧
+    (toZModPow 2) (unitPart (Units.mk0 b hb)).val = -1 := by sorry
+  have heq1' : ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = -1 ∨
+    (toZModPow 3) (unitPart (Units.mk0 a ha)).val = 3) ∧
+    ((toZModPow 3) (unitPart (Units.mk0 b hb)).val = -1 ∨
+    (toZModPow 3) (unitPart (Units.mk0 b hb)).val = 3) := by sorry
+  have h' : ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = -1 ∧
+    (toZModPow 3) (unitPart (Units.mk0 b hb)).val = 3) ∨
+      ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = 3 ∧
+      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = 3) := by
+    revert heq3 heq1'
+    generalize (toZModPow 3) (unitPart (Units.mk0 a ha)).val = u
+    generalize (toZModPow 3) (unitPart (Units.mk0 b hb)).val = v
+    decide +revert
   sorry
 
 /-- Given `a`, `b` in `ℚ_[2]`, the Hilbert Symbol of the unit part of `a` times `2`and `b` is `-1`
