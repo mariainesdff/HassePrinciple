@@ -652,8 +652,10 @@ private lemma twoadic_mul :
   rw [mul_comm _ 2, ← mul_assoc, mul_square_eq (by aesop) (by aesop),
     eq_one_iff_exists_solution (by aesop) (by aesop)]
   use 1, 1, 1
-  simp
-  sorry
+  simp only [ne_eq, Prod.mk.injEq, one_ne_zero, and_self, not_false_eq_true, one_pow, mul_one,
+    sub_neg_eq_add, true_and]
+  change (1 : ℚ_[2]) - 2 * (3 : ℚ_[2]) + 5 = 0
+  norm_num
 
 /-- Given `a`, `b` in `ℚ_[2]`, the Hilbert Symbol of the unit part of `a` times `2`and `b` is `-1`
 to the power of `ε` of the unit part of `a` times `ε` of the unit part of `b` plus `ω` of the
