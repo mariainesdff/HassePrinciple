@@ -609,29 +609,50 @@ private lemma twoadic_mul :
   · rcases h with h | h
     · rw [mul_comm, left_mul_eq_of_eq_one h]
     grind [left_mul_eq_of_eq_one h]
-  have heq3 : (toZModPow 3) (unitPart (Units.mk0 b hb)).val = 3 ∨
-    (toZModPow 3) (unitPart (Units.mk0 b hb)).val = -3 := by sorry
-  have heq1 : (toZModPow 2) (unitPart (Units.mk0 a ha)).val = -1 ∧
-    (toZModPow 2) (unitPart (Units.mk0 b hb)).val = -1 := by sorry
-  have heq1' : ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = -1 ∨
-    (toZModPow 3) (unitPart (Units.mk0 a ha)).val = 3) ∧
-    ((toZModPow 3) (unitPart (Units.mk0 b hb)).val = -1 ∨
-    (toZModPow 3) (unitPart (Units.mk0 b hb)).val = 3) := by sorry
-  have h' : ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = -1 ∧
-    (toZModPow 3) (unitPart (Units.mk0 b hb)).val = 3) ∨
-      ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = 3 ∧
-      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = 3) := by
+  have heq3 : (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ) ∨
+      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (-3 : ℤ) := by sorry
+  have heq1 : (toZModPow 2) (unitPart (Units.mk0 a ha)).val = (-1 : ℤ) ∧
+      (toZModPow 2) (unitPart (Units.mk0 b hb)).val = (-1 : ℤ) := by sorry
+  have heq1' : ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = (-1 : ℤ) ∨
+      (toZModPow 3) (unitPart (Units.mk0 a ha)).val = (3 : ℤ)) ∧
+      ((toZModPow 3) (unitPart (Units.mk0 b hb)).val = (-1 : ℤ) ∨
+      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ)) := by sorry
+  have h' : ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = (-1 : ℤ) ∧
+      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ)) ∨
+      ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = (3 : ℤ) ∧
+      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ)) := by
     revert heq3 heq1'
     generalize (toZModPow 3) (unitPart (Units.mk0 a ha)).val = u
     generalize (toZModPow 3) (unitPart (Units.mk0 b hb)).val = v
     decide +revert
   simp only [not_or, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, coe_eq_zero, Units.ne_zero,
     ← eq_neg_one_iff_not_one, Int.reduceNeg] at h
-  simp only [h.1, Int.reduceNeg, h.2, mul_neg, mul_one, neg_neg, ne_eq, mul_eq_zero, coe_eq_zero,
-    Units.ne_zero, OfNat.ofNat_ne_zero, or_self, not_false_eq_true, eq_one_iff_exists_solution,
-    Prod.mk.injEq, not_and]
+  simp only [h.1, Int.reduceNeg, h.2, mul_neg, mul_one, neg_neg]
+  have eq_modsq : ∀ m : ℤ_[2]ˣ, ∀ n : ℤ, (toZModPow 3) m.val = n ↔
+      ∃ s, m.val = (n.cast) * s ^ 2 := by
+    sorry
   rcases h' with h' | h'
-  · sorry
+  · rw [eq_modsq, eq_modsq] at h'
+    obtain ⟨⟨s1, hs1⟩, s2, hs2⟩ := h'
+    rw [hs1, hs2]
+    push_cast
+    rw [mul_comm _ 2, ← mul_assoc, mul_square_eq (by aesop) (by aesop),
+      eq_one_iff_exists_solution (by aesop) (by aesop)]
+    use 1, 1, 1
+    simp only [ne_eq, Prod.mk.injEq, one_ne_zero, and_self, not_false_eq_true, one_pow, mul_neg,
+      mul_one, sub_neg_eq_add, true_and]
+    ring_nf
+    exact sub_self 3
+  have : ((3 : ℤ) : ZMod (2 ^ 3)) = ((-5 : ℤ) : ZMod (2 ^ 3)) := by decide
+  nth_rw 2 [this] at h'
+  rw [eq_modsq, eq_modsq] at h'
+  obtain ⟨⟨s1, hs1⟩, s2, hs2⟩ := h'
+  rw [hs1, hs2]
+  push_cast
+  rw [mul_comm _ 2, ← mul_assoc, mul_square_eq (by aesop) (by aesop),
+    eq_one_iff_exists_solution (by aesop) (by aesop)]
+  use 1, 1, 1
+  simp
   sorry
 
 /-- Given `a`, `b` in `ℚ_[2]`, the Hilbert Symbol of the unit part of `a` times `2`and `b` is `-1`
