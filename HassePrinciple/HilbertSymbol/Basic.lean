@@ -560,6 +560,7 @@ lemma twoadic_unitPart_unitPart :
       rw [← eq_mod4]
       ring
 
+open MvPolynomial in
 private lemma twoadic_two_unitPart :
     hilbertSym (2 : ℚ_[2]) ((unitPart (Units.mk0 b hb))) =
       Int.negOnePow (omega (unitPart (Units.mk0 b hb))) := by
@@ -576,7 +577,27 @@ private lemma twoadic_two_unitPart :
       rw [hk, ← pow_two, coe_pow, eq_one_of_right_square (by aesop) (by aesop), Int.negOnePow_zero,
         Units.val_one]
     --multivar hensel
-    sorry
+    simp only [Int.negOnePow_zero, Units.val_one, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+      coe_eq_zero, Units.ne_zero, eq_one_iff_exists_solution, Prod.mk.injEq, not_and]
+    set v := unitPart (Units.mk0 b hb)
+    set f : MvPolynomial (Fin 3) ℤ_[2] := X 2 ^ 2 - 2 * X 0 ^ 2 - C v.val * X 1 ^ 2
+    set a : Fin 3 → ℤ_[2] := fun _ ↦ (1 : ℤ_[2])
+    have hF : ‖(MvPolynomial.aeval a) f‖ ≤ 2 ^ (-3 : ℤ) := by sorry
+    have hJ : ‖(MvPolynomial.aeval a) (MvPolynomial.pderiv 0 f)‖ = 2 ^ (-1 : ℤ) := by sorry
+    have ⟨sol, eq, cond⟩ :=
+      multivariable_hensel' (by norm_num : (0 : ℤ) < 2 * 1 ∧ (2 : ℤ) * 1 < 3) hF hJ
+    use sol 2, sol 0, sol 1
+    constructor
+    · simp only [Fin.isValue, coe_eq_zero]
+      intro _ hx _
+      specialize cond 0
+      simp [a, hx] at cond
+      linarith
+    rw [← coe_eq_zero] at eq
+    simp only [Fin.isValue, ← eq, aeval_eq_eval, map_sub, map_pow, eval_X, map_mul, eval_ofNat,
+      eval_C, PadicInt.coe_sub, coe_pow, PadicInt.coe_mul, sub_left_inj, sub_right_inj,
+      mul_eq_mul_right_iff, f]
+    exact Or.inl rfl
   revert h
   contrapose!
   intro h
