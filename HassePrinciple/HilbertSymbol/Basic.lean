@@ -600,14 +600,27 @@ private lemma twoadic_two_unitPart :
     simp [map_ofNat (toZModPow 3), hs] at eq_mod8
     aesop
 
+private lemma eq_modsq {m : ℤ_[2]ˣ} {n : ℤ} (hn : IsUnit (n : ZMod (2 ^ 3))) :
+    ((toZModPow 3) m.val = (n : ℤ) ↔ ∃ s : ℤ_[2]ˣ, m.val = n * s ^ 2) := by
+  refine ⟨fun heq ↦ ?_, fun ⟨s, hs⟩ ↦ ?_⟩
+  · ---aaaa
+    sorry
+  rw [hs]
+  norm_num
+  rw [show (toZModPow 3) s.val = Units.map (toZModPow 3).toMonoidHom s by rfl]
+  generalize ((Units.map (toZModPow 3).toMonoidHom) s) = s'
+  rcases ZMod.units_eight s' with hs' | hs' | hs' | hs'
+  all_goals
+    simp only [Nat.reducePow, hs', IsUnit.mul_eq_left hn]
+    decide
+
 private lemma twoadic_mul :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * 2) ((unitPart (Units.mk0 b hb))) =
       hilbertSym (2 : ℚ_[2]) ((unitPart (Units.mk0 b hb))) *
         hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[2]) ((unitPart (Units.mk0 b hb))) := by
   set u := unitPart (Units.mk0 a ha)
   set v := unitPart (Units.mk0 b hb)
-  by_cases h : hilbertSym (2 : ℚ_[2]) v = 1 ∨
-    hilbertSym (u : ℚ_[2]) v = 1
+  by_cases h : hilbertSym (2 : ℚ_[2]) v = 1 ∨ hilbertSym (u : ℚ_[2]) v = 1
   · rcases h with h | h
     · rw [mul_comm, left_mul_eq_of_eq_one h]
     grind [left_mul_eq_of_eq_one h]
@@ -628,8 +641,6 @@ private lemma twoadic_mul :
       not_or, not_imp, v, u] at h
     have := ZMod.units_four (Units.map (toZModPow 2).toMonoidHom u)
     have := ZMod.units_four (Units.map (toZModPow 2).toMonoidHom v)
-    have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom u)
-    have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom v)
     have cast_u :
         ZMod.castHom (by simp) (R := ZMod (2 ^ 2)) (Units.map (toZModPow 3).toMonoidHom u).val =
         (Units.map (toZModPow 2).toMonoidHom u).val := by
@@ -660,11 +671,11 @@ private lemma twoadic_mul :
   simp only [not_or, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, coe_eq_zero, Units.ne_zero,
     ← eq_neg_one_iff_not_one, Int.reduceNeg] at h
   simp only [h.1, Int.reduceNeg, h.2, mul_neg, mul_one, neg_neg]
-  have eq_modsq : ∀ m : ℤ_[2]ˣ, ∀ n : ℤ, (toZModPow 3) m.val = n ↔
-      ∃ s, m.val = (n.cast) * s ^ 2 := by
-    sorry
+  have unit_negone : IsUnit ((-1 : ℤ) : ZMod (2 ^ 3)) := by aesop
+  have unit_three : IsUnit ((3 : ℤ) : ZMod (2 ^ 3)) := ⟨⟨3, 3, by aesop, by aesop⟩, by grind⟩
+  have unit_negfive : IsUnit ((-5 : ℤ) : ZMod (2 ^ 3)) := ⟨⟨-5, -5, by aesop, by aesop⟩, by grind⟩
   rcases h' with h' | h'
-  · rw [eq_modsq, eq_modsq] at h'
+  · rw [eq_modsq unit_negone, eq_modsq unit_three] at h'
     obtain ⟨⟨s1, hs1⟩, s2, hs2⟩ := h'
     rw [hs1, hs2]
     push_cast
@@ -677,7 +688,7 @@ private lemma twoadic_mul :
     exact sub_self 3
   have : ((3 : ℤ) : ZMod (2 ^ 3)) = ((-5 : ℤ) : ZMod (2 ^ 3)) := by decide
   nth_rw 2 [this] at h'
-  rw [eq_modsq, eq_modsq] at h'
+  rw [eq_modsq unit_three, eq_modsq unit_negfive] at h'
   obtain ⟨⟨s1, hs1⟩, s2, hs2⟩ := h'
   rw [hs1, hs2]
   push_cast
