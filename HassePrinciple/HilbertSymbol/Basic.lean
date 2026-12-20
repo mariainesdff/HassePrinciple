@@ -11,6 +11,8 @@ public import Mathlib.Algebra.QuadraticAlgebra.Basic
 public import Mathlib.NumberTheory.PrimeCounting
 public import Mathlib.NumberTheory.LSeries.PrimesInAP
 public import Mathlib.RingTheory.LocalRing.LegendreSymbol
+public import Mathlib.FieldTheory.ChevalleyWarning
+public import Mathlib.RingTheory.MvPolynomial.Tower
 
 /-! # The Hilbert symbol -/
 
@@ -440,10 +442,133 @@ variable (hp2 : p ≠ 2) (ha : a ≠ 0) (hb : b ≠ 0)
 noncomputable instance : Fintype (IsLocalRing.ResidueField ℤ_[p]) :=
   Fintype.ofEquiv (ZMod p) (PadicInt.residueField (p := p)).symm.toEquiv
 
+open MvPolynomial
+
+lemma Hensel_helper {g : (MvPolynomial (Fin 3) ℤ_[p])} :
+  (∃ u : Fin 3 → (ZMod p), u ≠ 0 ∧ MvPolynomial.aeval u (map (PadicInt.toZMod) g) = 0) →
+    (∃ v : Fin 3 → ℤ_[p], v ≠ 0 ∧ ((eval v) g = 0 ∨ 1 ≤ valuation (MvPolynomial.aeval v g))) := by
+  intro h
+  obtain ⟨x,h₆,h₄⟩ := h
+  let y : Fin 3 → ℤ_[p] := fun i => ((x i).val : ℤ_[p])
+  have h₂: toZMod (MvPolynomial.aeval y g) = MvPolynomial.aeval x (map (PadicInt.toZMod) g) := by
+    simp only [aeval_eq_eval, eval_map]
+    rw [eval₂_comp]
+    congr 1
+    ext i
+    simp only [Function.comp_apply]
+    rw [map_natCast]
+    simp only [ZMod.natCast_val, ZMod.cast_id', id_eq]
+  have h₅ : ((eval y) g = 0 ∨ 1 ≤ valuation (MvPolynomial.aeval y g)) := by
+    rw [or_iff_not_imp_left]
+    intro hleft
+    change (eval y) g ≠ 0 at hleft
+    have h₃ : (MvPolynomial.aeval x (map (PadicInt.toZMod) g)) = 0 ↔
+      1 ≤ valuation (MvPolynomial.aeval y g) := by
+      rw [← h₂]
+      simp only [aeval_eq_eval]
+      rw [← RingHom.mem_ker, PadicInt.ker_toZMod]
+      rw [maximalIdeal_eq_span_p]
+      rw [← PadicInt.mem_span_pow_iff_le_valuation]
+      · rw [pow_one]
+      · have : (eval y) g ≠ 0 := by exact hleft
+        exact this
+    rw [h₃] at h₄
+    exact h₄
+  have h₅: y ≠ 0 ∧ ((eval y) g = 0 ∨ 1 ≤ valuation (MvPolynomial.aeval y g)) := by
+    constructor
+    · unfold y
+      rw [Function.ne_iff] at h₆
+      obtain ⟨i, h₇⟩ := h₆
+      have h₈ : ((x i).val : ℤ_[p]) ≠ 0 := by
+        rw [Nat.cast_ne_zero]
+        rw [ZMod.val_ne_zero]
+        exact h₇
+      rw [Function.ne_iff]
+      exact ⟨i, h₈⟩
+    · exact h₅
+  exact ⟨y, h₅⟩
+
 /-- Main theorem for odd p, case v(a)=0, v(b)=0. -/
 lemma odd_padic_unitPart_unitPart :
     hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[p]) (unitPart (Units.mk0 b hb)) = 1 := by
-  sorry
+  unfold hilbertSym
+  simp only [coe_eq_zero, Units.ne_zero, or_self, ↓reduceIte, ne_eq, Prod.mk.injEq, not_and,
+    Int.reduceNeg, ite_eq_left_iff, not_exists, reduceCtorEq, imp_false, not_forall, not_not]
+  simp only [exists_prop]
+  let s := (toZMod (unitPart (Units.mk0 a ha) : ℤ_[p]))
+  let t := (toZMod (unitPart (Units.mk0 b hb) : ℤ_[p]))
+  -- (unitPart (Units.mk0 a ha) : ℤ_[p])
+  let g : (MvPolynomial (Fin 3) ℤ_[p]) := X 0 ^ 2 - C (unitPart (Units.mk0 a ha) : ℤ_[p]) * X 1 ^ 2
+    - C (unitPart (Units.mk0 b hb) : ℤ_[p]) * X 2 ^ 2
+  let f : (MvPolynomial (Fin 3) (ZMod p)) := (map (PadicInt.toZMod) g)
+  have h₁ : f.totalDegree < 3 := by
+    have : f.totalDegree = 2 := by sorry
+    rw [this]
+    decide
+  have h₂ : p ∣ Fintype.card {x : Fin 3 → (ZMod p) // MvPolynomial.eval x f = 0 } := by
+    exact char_dvd_card_solutions p h₁
+  have h₃ : ∃ u : Fin 3 → (ZMod p), u ≠ 0 ∧ MvPolynomial.aeval u f = 0 := by
+    simp only [aeval_eq_eval]
+    sorry
+  have h₅ : (∃ v : Fin 3 → ℤ_[p], v ≠ 0 ∧ ((eval v) g = 0 ∨
+    1 ≤ valuation (MvPolynomial.aeval v g))) := by exact Hensel_helper h₃
+  obtain ⟨v,h₇left, h₇right⟩ := h₅
+  rcases h₇right with hone | htwo
+  · sorry
+  · have hk : (0 : ℤ) ≤ 2 * 0 ∧ (2 : ℤ) * 0 < 1 := by tauto
+    let j := (1 : Fin 3)
+    have h₉ : (1 : ℤ) ≤ valuation (MvPolynomial.aeval v g) := by
+      simp only [Nat.one_le_cast]
+      exact htwo
+    have h₆ : (valuation (MvPolynomial.aeval v (MvPolynomial.pderiv j g))) = (0 : ℤ) := by sorry
+    have h₈ : ∃ (z : Fin 3 → ℤ_[p]), (MvPolynomial.aeval z g = 0) ∧ ∀ i, (1 : ℤ)-(0 : ℤ) ≤
+      valuation (z i - v i) := by exact multivariable_hensel (n := 1) (k := 0) hk h₉ h₆
+    obtain ⟨z, h₁₀⟩ := h₈
+    have h1 : MvPolynomial.aeval z g = 0 := by exact h₁₀.left
+    have h5 : ∀ i, (1 : ℤ)-(0 : ℤ) ≤ valuation (z i - v i) := by exact h₁₀.right
+    let gq : (MvPolynomial (Fin 3) ℚ_[p]) := MvPolynomial.map (algebraMap ℤ_[p] ℚ_[p]) g
+    let q : Fin 3 → ℚ_[p] := fun i => ((z i) : ℚ_[p])
+    have hq : q ≠ 0 ∧ MvPolynomial.aeval (algebraMap ℤ_[p] ℚ_[p]∘z) gq = 0 := by
+      constructor
+      · unfold q
+        rw [Function.ne_iff] at h₇left
+        obtain ⟨ii, h3⟩ := h₇left
+        have h4 : ((z ii) : ℚ_[p]) ≠ 0 := by sorry
+        rw [Function.ne_iff]
+        exact ⟨ii, h4⟩
+      · unfold gq
+        rw [aeval_map_algebraMap]
+        have h2 := congr_arg (algebraMap ℤ_[p] ℚ_[p]) h1
+        rwa [MvPolynomial.map_aeval, map_zero] at h2
+    have hx : ∃ x : Fin 3 → ℚ_[p], x ≠ 0 ∧ MvPolynomial.aeval x gq = 0 := by exact ⟨q, hq⟩
+    obtain ⟨x1, h9⟩ := hx
+    have h110 : x1 ≠ 0 := h9.left
+    have h111 : (aeval x1) gq = 0 := h9.right
+    have h₄ : ∃ x x_1 x_2 : ℚ_[p], (x = 0 → x_1 = 0 → ¬x_2 = 0) ∧ x ^ 2 - (unitPart (Units.mk0 a ha)
+      : ℚ_[p]) * x_1 ^ 2 - ↑↑(unitPart (Units.mk0 b hb)) * x_2 ^ 2 = 0 := by
+      let P : MvPolynomial (Fin 3) ℚ_[p] := X 0 ^ 2 - C (unitPart (Units.mk0 a ha) : ℚ_[p])
+        * X 1 ^ 2 - C ↑↑(unitPart (Units.mk0 b hb)) * X 2 ^ 2
+      suffices ∃ zz : Fin 3 → ℚ_[p], zz ≠ 0 ∧ aeval zz P = 0 by
+        rcases this with ⟨zz, hz_ne, hz_eval⟩
+        refine ⟨zz 0, zz 1, zz 2, ?_, ?_⟩
+        · intro hh0 hh1 hh2
+          apply hz_ne
+          ext i
+          fin_cases i <;> simp [hh0, hh1, hh2]
+        · simpa [P] using hz_eval
+      have thisthat : gq = P := by
+        rw [MvPolynomial.ext_iff]
+        unfold gq P
+        intro m
+        congr 1
+        simp [g]
+      rw [thisthat] at h111
+      have hlast : x1 ≠ 0 ∧ (aeval x1) P = 0 := by
+        constructor
+        · exact h110
+        · exact h111
+      exact ⟨x1, hlast⟩
+    exact h₄
 
 /-- Main theorem for odd p, case v(a)=1, v(b)=0. -/
 lemma odd_padic_unitPart_mul_p_unitPart :
