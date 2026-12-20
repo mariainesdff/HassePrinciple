@@ -582,8 +582,8 @@ private lemma twoadic_two_unitPart :
     set v := unitPart (Units.mk0 b hb)
     set f : MvPolynomial (Fin 3) ℤ_[2] := X 2 ^ 2 - 2 * X 0 ^ 2 - C v.val * X 1 ^ 2
     set a : Fin 3 → ℤ_[2] := fun _ ↦ (1 : ℤ_[2])
-    have hF : ‖(MvPolynomial.aeval a) f‖ ≤ 2 ^ (-3 : ℤ) := by sorry
-    have hJ : ‖(MvPolynomial.aeval a) (MvPolynomial.pderiv 0 f)‖ = 2 ^ (-1 : ℤ) := by sorry
+    have hF : ‖(aeval a) f‖ ≤ 2 ^ (-3 : ℤ) := by sorry
+    have hJ : ‖(aeval a) (pderiv 0 f)‖ = 2 ^ (-1 : ℤ) := by sorry
     have ⟨sol, eq, cond⟩ :=
       multivariable_hensel' (by norm_num : (0 : ℤ) < 2 * 1 ∧ (2 : ℤ) * 1 < 3) hF hJ
     use sol 2, sol 0, sol 1
