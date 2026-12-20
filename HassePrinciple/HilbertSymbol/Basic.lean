@@ -514,7 +514,49 @@ lemma odd_padic_unitPart_unitPart :
     1 ≤ valuation (MvPolynomial.aeval v g))) := by exact Hensel_helper h₃
   obtain ⟨v,h₇left, h₇right⟩ := h₅
   rcases h₇right with hone | htwo
-  · sorry
+  · let gq : (MvPolynomial (Fin 3) ℚ_[p]) := MvPolynomial.map (algebraMap ℤ_[p] ℚ_[p]) g
+    let q : Fin 3 → ℚ_[p] := fun i => ((v i) : ℚ_[p])
+    have hq : q ≠ 0 ∧ MvPolynomial.aeval (algebraMap ℤ_[p] ℚ_[p]∘v) gq = 0 := by
+      constructor
+      · unfold q
+        rw [Function.ne_iff] at h₇left
+        obtain ⟨ii, h3⟩ := h₇left
+        have h4 : ((v ii) : ℚ_[p]) ≠ 0 := by sorry
+        rw [Function.ne_iff]
+        exact ⟨ii, h4⟩
+      · unfold gq
+        rw [aeval_map_algebraMap]
+        have h2 := congr_arg (algebraMap ℤ_[p] ℚ_[p]) hone
+        exact (aeval_algebraMap_eq_zero_iff ℚ_[p] v g).mpr hone
+    have hx : ∃ x : Fin 3 → ℚ_[p], x ≠ 0 ∧ MvPolynomial.aeval x gq = 0 := by exact ⟨q, hq⟩
+    obtain ⟨x1, h9⟩ := hx
+    have h110 : x1 ≠ 0 := h9.left
+    have h111 : (aeval x1) gq = 0 := h9.right
+    have h₄ : ∃ x x_1 x_2 : ℚ_[p], (x = 0 → x_1 = 0 → ¬x_2 = 0) ∧ x ^ 2 - (unitPart (Units.mk0 a ha)
+      : ℚ_[p]) * x_1 ^ 2 - ↑↑(unitPart (Units.mk0 b hb)) * x_2 ^ 2 = 0 := by
+      let P : MvPolynomial (Fin 3) ℚ_[p] := X 0 ^ 2 - C (unitPart (Units.mk0 a ha) : ℚ_[p])
+        * X 1 ^ 2 - C ↑↑(unitPart (Units.mk0 b hb)) * X 2 ^ 2
+      suffices ∃ zz : Fin 3 → ℚ_[p], zz ≠ 0 ∧ aeval zz P = 0 by
+        rcases this with ⟨zz, hz_ne, hz_eval⟩
+        refine ⟨zz 0, zz 1, zz 2, ?_, ?_⟩
+        · intro hh0 hh1 hh2
+          apply hz_ne
+          ext i
+          fin_cases i <;> simp [hh0, hh1, hh2]
+        · simpa [P] using hz_eval
+      have thisthat : gq = P := by
+        rw [MvPolynomial.ext_iff]
+        unfold gq P
+        intro m
+        congr 1
+        simp [g]
+      rw [thisthat] at h111
+      have hlast : x1 ≠ 0 ∧ (aeval x1) P = 0 := by
+        constructor
+        · exact h110
+        · exact h111
+      exact ⟨x1, hlast⟩
+    exact h₄
   · have hk : (0 : ℤ) ≤ 2 * 0 ∧ (2 : ℤ) * 0 < 1 := by tauto
     let j := (1 : Fin 3)
     have h₉ : (1 : ℤ) ≤ valuation (MvPolynomial.aeval v g) := by
@@ -525,7 +567,6 @@ lemma odd_padic_unitPart_unitPart :
       valuation (z i - v i) := by exact multivariable_hensel (n := 1) (k := 0) hk h₉ h₆
     obtain ⟨z, h₁₀⟩ := h₈
     have h1 : MvPolynomial.aeval z g = 0 := by exact h₁₀.left
-    have h5 : ∀ i, (1 : ℤ)-(0 : ℤ) ≤ valuation (z i - v i) := by exact h₁₀.right
     let gq : (MvPolynomial (Fin 3) ℚ_[p]) := MvPolynomial.map (algebraMap ℤ_[p] ℚ_[p]) g
     let q : Fin 3 → ℚ_[p] := fun i => ((z i) : ℚ_[p])
     have hq : q ≠ 0 ∧ MvPolynomial.aeval (algebraMap ℤ_[p] ℚ_[p]∘z) gq = 0 := by
@@ -539,7 +580,7 @@ lemma odd_padic_unitPart_unitPart :
       · unfold gq
         rw [aeval_map_algebraMap]
         have h2 := congr_arg (algebraMap ℤ_[p] ℚ_[p]) h1
-        rwa [MvPolynomial.map_aeval, map_zero] at h2
+        exact (aeval_algebraMap_eq_zero_iff ℚ_[p] z g).mpr h1
     have hx : ∃ x : Fin 3 → ℚ_[p], x ≠ 0 ∧ MvPolynomial.aeval x gq = 0 := by exact ⟨q, hq⟩
     obtain ⟨x1, h9⟩ := hx
     have h110 : x1 ≠ 0 := h9.left
