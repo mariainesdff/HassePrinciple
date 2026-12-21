@@ -803,7 +803,8 @@ theorem almost_all_one (a b : ℚˣ) :
   · apply of_IsNegOneOrPrime
 
 /-- The product of the Hilbert symbols of `a` and `b` at all places. -/
-noncomputable abbrev hilbertProduct (a b : ℚˣ) :=
+noncomputable abbrev hilbertProduct (a b : ℚ) :=
+  hilbertSym (a : ℝ) b * (∏ᶠ (p : Primes), hilbertSym (a : ℚ_[p]) b)
   hilbertSym (a : ℝ) b * (∏ᶠ (p : Primes), hilbertSym (a : ℚ_[p]) b)
 
 /-- The function hilbertProduct is commutative. -/
@@ -813,16 +814,21 @@ lemma hilbertProduct_comm (a b : ℚˣ) : hilbertProduct a b = hilbertProduct b 
 
 /-- The function hilbertProduct is multiplicative in its first term. -/
 @[simp]
-lemma hilbertProduct_mul_left (a₁ a₂ b : ℚˣ) :
-  hilbertProduct (a₁ * a₂) b = hilbertProduct a₁ b * hilbertProduct a₂ b := by
-  simp [hilbertProduct, HasBilinHilbertSym.mul_left_eq, mul_mul_mul_comm,
-    finprod_mul_distrib (eventually_cofinite.mp (almost_all_one a₁ b))
-      (eventually_cofinite.mp (almost_all_one a₂ b))]
+lemma hilbertProduct.mul_left_eq (a₁ a₂ b : ℚ) :
+    hilbertProduct (a₁ * a₂) b = hilbertProduct a₁ b * hilbertProduct a₂ b := by
+  by_cases h0 : a₁ = 0 ∨ a₂ = 0 ∨ b = 0
+  · aesop (add norm hilbertProduct)
+  · simp only [not_or] at h0
+    obtain ⟨ha₁, ha₂, hb⟩ := h0
+    rw [← Units.val_mk0 ha₁, ← Units.val_mk0 ha₂, ← Units.val_mk0 hb]
+    simp [-Units.val_mk0, hilbertProduct, HasBilinHilbertSym.mul_left_eq, mul_mul_mul_comm,
+      finprod_mul_distrib (eventually_cofinite.mp (almost_all_one _ _))
+        (eventually_cofinite.mp (almost_all_one _ _))]
 
 /-- The function hilbertProduct is multiplicative in its second term. -/
 @[simp]
 lemma hilbertProduct_mul_right (a b₁ b₂ : ℚˣ) :
-  hilbertProduct a (b₁ * b₂) = hilbertProduct a b₁ * hilbertProduct a b₂ := by
+    hilbertProduct a (b₁ * b₂) = hilbertProduct a b₁ * hilbertProduct a b₂ := by
   rw [hilbertProduct_comm, hilbertProduct_comm a b₁, hilbertProduct_comm a b₂,
     hilbertProduct_mul_left]
 
@@ -850,46 +856,33 @@ lemma hilbertProduct_left {a : ℚˣ}
           simp [IsNegOneOrPrime, prime_iff.mpr hp']
         simp [Nat.cast_mul, Units.mk0_mul, hilbertProduct_mul_right, ham hm, ha _ hd]
 
-lemma mod4aux (a b : ℚ_[2]) (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1) :
+private lemma _root_.TwoAdic.one_add_squares_ne_zero {a b : ℚ_[2]} (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1) :
     1 + a ^ 2 + b ^ 2 ≠ 0 := by
   intro h
-  obtain ⟨a', rfl⟩ : ∃ a' : ℤ_[2], (a' : ℚ_[2]) = a := ⟨⟨a, ha⟩, rfl⟩
-  obtain ⟨b', rfl⟩ : ∃ b' : ℤ_[2], (b' : ℚ_[2]) = b := ⟨⟨b, hb⟩, rfl⟩
-  have hz : (1 + a' ^ 2 + b' ^ 2 : ℤ_[2]) = 0 := by
-    apply PadicInt.ext
-    push_cast
-    simpa using h
-  have h4 := congrArg (PadicInt.toZModPow (p := 2) 2) hz
+  let a' : ℤ_[2] := ⟨a, ha⟩
+  let b' : ℤ_[2] := ⟨b, hb⟩  
+  have hz : 1 + a' ^ 2 + b' ^ 2 = 0 := PadicInt.ext h
+  have h4 := congrArg (PadicInt.toZModPow 2) hz
   simp only [map_add, map_one, map_pow, map_zero] at h4
-  have H : ∀ u v : ZMod (2 ^ 2), 1 + u ^ 2 + v ^ 2 ≠ 0 := by decide
-  exact H _ _ h4
+  have H : ∀ {u v : ZMod (2 ^ 2)}, 1 + u ^ 2 + v ^ 2 ≠ 0 := by decide
+  exact H h4
 
 /-- blah to do -/
-lemma normalization (z x y : ℚ_[2]) (hx : ‖x‖ ≤ ‖z‖) (hy : ‖y‖ ≤ ‖z‖)
-  (hsum : z ^ 2 + x ^ 2 + y ^ 2 = 0) : z = 0 ∧ x = 0 ∧ y = 0 := by
+lemma normalization {x y z : ℚ_[2]} (hx : ‖x‖ ≤ ‖z‖) (hy : ‖y‖ ≤ ‖z‖)
+    (hsum : x ^ 2 + y ^ 2 + z ^ 2 = 0) : x = 0 ∧ y = 0 ∧ z = 0 := by
   by_cases hz : z = 0
-  · subst hz
-    simp at hx; simp at hy; aesop
-  · exfalso
-    have hz' : 0 < ‖z‖ := norm_pos_iff.mpr hz
-    have ha : ‖x / z‖ ≤ 1 := by rw [norm_div]; exact (div_le_one hz').mpr hx
-    have hb : ‖y / z‖ ≤ 1 := by rw [norm_div]; exact (div_le_one hz').mpr hy
-    let a : ℤ_[2] := ⟨x / z, ha⟩
-    let b : ℤ_[2] := ⟨y / z, hb⟩
-    have baseequation : 1 + a ^ 2 + b ^ 2 = 0 := by
-      apply Subtype.ext
-      have ha' : (a : ℚ_[2]) = x / z := rfl
-      have hb' : (b : ℚ_[2]) = y / z := rfl
-      push_cast
-      rw [ha', hb']
-      field_simp; aesop
+  · aesop
+  · have hz' : 0 < ‖z‖ := norm_pos_iff.mpr hz
+    set a : ℤ_[2] := ⟨x / z, by simp [norm_div, (div_le_one hz').mpr hx]⟩
+    set b : ℤ_[2] := ⟨y / z, by simp [norm_div, (div_le_one hz').mpr hy]⟩
+    have baseequation : a ^ 2 + b ^ 2 + 1 = 0 := by ext; push_cast; grind
     have mod8version := congrArg (PadicInt.toZModPow 3) baseequation
     simp only [map_add, map_pow, map_one, map_zero] at mod8version
-    have h8 : ∀ u v : ZMod (2 ^ 3), 1 + u ^ 2 + v ^ 2 ≠ 0 := by decide
-    exact h8 _ _ mod8version
+    have h8 : ∀ {u v : ZMod (2 ^ 3)}, u ^ 2 + v ^ 2 + 1 ≠ 0 := by decide
+    exact absurd mod8version h8
 
 /-- The 2-adic Hilbert Symbol of -1 and -1 is -1. -/
-lemma twoadic_hilbertSym_neg_one_neg_one : hilbertSym (-1 : ℚ_[2]) (-1) = -1 := by
+lemma twoadic_neg_one_neg_one : hilbertSym (-1 : ℚ_[2]) (-1) = -1 := by
     simp only [hilbertSym, neg_eq_zero, one_ne_zero, or_self, ↓reduceIte, ne_eq, Prod.mk.injEq,
       not_and_or, neg_mul, one_mul, sub_neg_eq_add, reduceNeg, ite_eq_right_iff, reduceCtorEq,
       imp_false, not_exists, not_or, not_not]
@@ -897,27 +890,21 @@ lemma twoadic_hilbertSym_neg_one_neg_one : hilbertSym (-1 : ℚ_[2]) (-1) = -1 :
     by_cases h : x = 0 ∧ y = 0 ∧ z = 0
     · simp [h]
     · let S : Set ℚ_[2] := {x, y, z}
-      obtain ⟨i, hi, hmax⟩ := Set.Finite.exists_maximalFor (fun x ↦ ‖x‖) S S.toFinite
-        (Set.insert_nonempty _ _)
+      obtain ⟨i, hi, hmax⟩ := S.toFinite.exists_maximalFor (fun x ↦ ‖x‖) S (Set.insert_nonempty _ _)
       simp only [S, Set.mem_insert_iff, Set.mem_singleton_iff] at hi
-      apply Or.inr
-      have hmax' : ∀ j ∈ S, ‖j‖ ≤ ‖i‖ := fun j hj => (le_total ‖i‖ ‖j‖).elim (hmax hj) id
+      right
+      have hmax' (j : ℚ_[2]) (hj : j ∈ S) : ‖j‖ ≤ ‖i‖ := (le_total ‖i‖ ‖j‖).elim (hmax hj) id
       intro hsum
-      have hxS : x ∈ S := by simp [S]
-      have hyS : y ∈ S := by simp [S]
-      have hzS : z ∈ S := by simp [S]
-      have hxi := hmax' x hxS; have hyi := hmax' y hyS; have hzi := hmax' z hzS
+      have hxi := hmax' x (by simp [S])
+      have hyi := hmax' y (by simp [S])
+      have hzi := hmax' z (by simp [S])
       rcases hi with hxeqi | hyeqi | hzeqi
       · rw [hxeqi] at hyi hzi
-        obtain ⟨hx0, hy0, hz0⟩ := normalization x y z hyi hzi hsum
-        exact h ⟨hx0, hy0, hz0⟩
+        aesop (add norm (normalization hyi hzi (by linear_combination hsum)))
       · rw [hyeqi] at hxi hzi
-        obtain ⟨hy0, hx0, hz0⟩ := normalization y x z hxi hzi (by linear_combination hsum)
-        exact h ⟨hx0, hy0, hz0⟩
+        aesop (add norm (normalization hxi hzi (by linear_combination hsum)))
       · rw [hzeqi] at hxi hyi
-        obtain ⟨hz0, hx0, hy0⟩ := normalization z x y hxi hyi (by linear_combination hsum)
-        exact h ⟨hx0, hy0, hz0⟩
-
+        aesop (add norm (normalization hxi hyi hsum))
 
 /-- The function hilbertProduct of -1 and -1 is 1. -/
 lemma hilbertProduct_neg_one_neg_one : hilbertProduct (-1 : ℚˣ) (-1 : ℚˣ) = 1 := by
