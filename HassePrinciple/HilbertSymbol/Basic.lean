@@ -482,6 +482,7 @@ lemma Hensel_helper {g : (MvPolynomial (Fin 3) ℤ_[p])} {u : Fin 3 → (ZMod p)
     · exact h₅
   exact ⟨y, h₅⟩
 
+include hp2 in
 /-- Main theorem for odd p, case v(a)=0, v(b)=0. -/
 lemma odd_padic_unitPart_unitPart :
     hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[p]) (unitPart (Units.mk0 b hb)) = 1 := by
@@ -522,8 +523,21 @@ lemma odd_padic_unitPart_unitPart :
   have h₂ : p ∣ Fintype.card {x : Fin 3 → (ZMod p) // MvPolynomial.eval x f = 0 } := by
     exact char_dvd_card_solutions p h₁
   have h₃ : ∃ u : Fin 3 → (ZMod p), u ≠ 0 ∧ MvPolynomial.aeval u f = 0 := by
+    let S := {x : Fin 3 → ZMod p // eval x f = 0}
     simp only [aeval_eq_eval]
-    sorry
+    have hg0 : eval 0 g = 0 := by simp [g]
+    have hf0 : eval 0 f = 0 := by
+      dsimp [f]
+      rw [eval_zero, constantCoeff_map, ← eval_zero, hg0, map_zero]
+    have h_Spos : 0 < Fintype.card S := Fintype.card_pos_iff.mpr ⟨⟨0, hf0⟩⟩
+    have h_Sone : 1 < Fintype.card S := by
+      have hp := (Fact.out : p.Prime).one_lt
+      exact lt_of_lt_of_le hp (Nat.le_of_dvd h_Spos h₂)
+    obtain ⟨⟨w, hw⟩, h_we⟩ := Fintype.exists_ne_of_one_lt_card h_Sone ⟨0, hf0⟩
+    refine ⟨w, ?_, ?_⟩
+    · rintro rfl
+      exact h_we rfl
+    · simpa [aeval_def, eval_eq'] using hw
   obtain ⟨u,h3again⟩ := h₃
   have h₅ : (∃ v : Fin 3 → ℤ_[p], toZMod ∘ v = u ∧ ((eval v) g = 0 ∨
     1 ≤ valuation (MvPolynomial.aeval v g))) := by exact Hensel_helper h3again
