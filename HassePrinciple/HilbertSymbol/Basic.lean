@@ -444,13 +444,13 @@ noncomputable instance : Fintype (IsLocalRing.ResidueField ℤ_[p]) :=
 
 open MvPolynomial
 
-lemma Hensel_helper {g : (MvPolynomial (Fin 3) ℤ_[p])} :
-  (∃ u : Fin 3 → (ZMod p), u ≠ 0 ∧ MvPolynomial.aeval u (map (PadicInt.toZMod) g) = 0) →
-    (∃ v : Fin 3 → ℤ_[p], v ≠ 0 ∧ ((eval v) g = 0 ∨ 1 ≤ valuation (MvPolynomial.aeval v g))) := by
-  intro h
-  obtain ⟨x,h₆,h₄⟩ := h
-  let y : Fin 3 → ℤ_[p] := fun i => ((x i).val : ℤ_[p])
-  have h₂: toZMod (MvPolynomial.aeval y g) = MvPolynomial.aeval x (map (PadicInt.toZMod) g) := by
+lemma Hensel_helper {g : (MvPolynomial (Fin 3) ℤ_[p])} {u : Fin 3 → (ZMod p)}
+(h : u ≠ 0 ∧ MvPolynomial.aeval u (map (PadicInt.toZMod) g) = 0) :
+    (∃ v : Fin 3 → ℤ_[p], toZMod ∘ v = u ∧ ((eval v) g = 0 ∨ 1 ≤ valuation
+    (MvPolynomial.aeval v g))) := by
+  obtain ⟨h₆,h₄⟩ := h
+  let y : Fin 3 → ℤ_[p] := fun i => ((u i).val : ℤ_[p])
+  have h₂: toZMod (MvPolynomial.aeval y g) = MvPolynomial.aeval u (map (PadicInt.toZMod) g) := by
     simp only [aeval_eq_eval, eval_map]
     rw [eval₂_comp]
     congr 1
@@ -462,7 +462,7 @@ lemma Hensel_helper {g : (MvPolynomial (Fin 3) ℤ_[p])} :
     rw [or_iff_not_imp_left]
     intro hleft
     change (eval y) g ≠ 0 at hleft
-    have h₃ : (MvPolynomial.aeval x (map (PadicInt.toZMod) g)) = 0 ↔
+    have h₃ : (MvPolynomial.aeval u (map (PadicInt.toZMod) g)) = 0 ↔
       1 ≤ valuation (MvPolynomial.aeval y g) := by
       rw [← h₂]
       simp only [aeval_eq_eval]
@@ -474,17 +474,11 @@ lemma Hensel_helper {g : (MvPolynomial (Fin 3) ℤ_[p])} :
         exact this
     rw [h₃] at h₄
     exact h₄
-  have h₅: y ≠ 0 ∧ ((eval y) g = 0 ∨ 1 ≤ valuation (MvPolynomial.aeval y g)) := by
+  have h₅: toZMod ∘ y = u ∧ ((eval y) g = 0 ∨ 1 ≤ valuation (MvPolynomial.aeval y g)) := by
     constructor
     · unfold y
-      rw [Function.ne_iff] at h₆
-      obtain ⟨i, h₇⟩ := h₆
-      have h₈ : ((x i).val : ℤ_[p]) ≠ 0 := by
-        rw [Nat.cast_ne_zero]
-        rw [ZMod.val_ne_zero]
-        exact h₇
-      rw [Function.ne_iff]
-      exact ⟨i, h₈⟩
+      funext i
+      simp
     · exact h₅
   exact ⟨y, h₅⟩
 
@@ -510,18 +504,28 @@ lemma odd_padic_unitPart_unitPart :
   have h₃ : ∃ u : Fin 3 → (ZMod p), u ≠ 0 ∧ MvPolynomial.aeval u f = 0 := by
     simp only [aeval_eq_eval]
     sorry
-  have h₅ : (∃ v : Fin 3 → ℤ_[p], v ≠ 0 ∧ ((eval v) g = 0 ∨
-    1 ≤ valuation (MvPolynomial.aeval v g))) := by exact Hensel_helper h₃
+  obtain ⟨u,h3again⟩ := h₃
+  have h₅ : (∃ v : Fin 3 → ℤ_[p], toZMod ∘ v = u ∧ ((eval v) g = 0 ∨
+    1 ≤ valuation (MvPolynomial.aeval v g))) := by exact Hensel_helper h3again
   obtain ⟨v,h₇left, h₇right⟩ := h₅
+  have h7new : v ≠ 0 := by
+    have : u ≠ 0 := by exact h3again.left
+    rw [ne_eq] at this
+    rw [← h₇left] at this
+    intro htest
+    apply this
+    rw [htest]
+    ext i
+    simp
   rcases h₇right with hone | htwo
   · let gq : (MvPolynomial (Fin 3) ℚ_[p]) := MvPolynomial.map (algebraMap ℤ_[p] ℚ_[p]) g
     let q : Fin 3 → ℚ_[p] := fun i => ((v i) : ℚ_[p])
     have hq : q ≠ 0 ∧ MvPolynomial.aeval (algebraMap ℤ_[p] ℚ_[p]∘v) gq = 0 := by
       constructor
       · unfold q
-        rw [Function.ne_iff] at h₇left
-        obtain ⟨ii, h3⟩ := h₇left
-        have h4 : ((v ii) : ℚ_[p]) ≠ 0 := by sorry
+        rw [Function.ne_iff] at h7new
+        obtain ⟨ii, h3⟩ := h7new
+        have h4 : ((v ii) : ℚ_[p]) ≠ 0 := by exact coe_ne_zero.mpr h3
         rw [Function.ne_iff]
         exact ⟨ii, h4⟩
       · unfold gq
@@ -529,9 +533,7 @@ lemma odd_padic_unitPart_unitPart :
         have h2 := congr_arg (algebraMap ℤ_[p] ℚ_[p]) hone
         exact (aeval_algebraMap_eq_zero_iff ℚ_[p] v g).mpr hone
     have hx : ∃ x : Fin 3 → ℚ_[p], x ≠ 0 ∧ MvPolynomial.aeval x gq = 0 := by exact ⟨q, hq⟩
-    obtain ⟨x1, h9⟩ := hx
-    have h110 : x1 ≠ 0 := h9.left
-    have h111 : (aeval x1) gq = 0 := h9.right
+    obtain ⟨x1, h110, h111⟩ := hx
     have h₄ : ∃ x x_1 x_2 : ℚ_[p], (x = 0 → x_1 = 0 → ¬x_2 = 0) ∧ x ^ 2 - (unitPart (Units.mk0 a ha)
       : ℚ_[p]) * x_1 ^ 2 - ↑↑(unitPart (Units.mk0 b hb)) * x_2 ^ 2 = 0 := by
       let P : MvPolynomial (Fin 3) ℚ_[p] := X 0 ^ 2 - C (unitPart (Units.mk0 a ha) : ℚ_[p])
@@ -565,26 +567,46 @@ lemma odd_padic_unitPart_unitPart :
     have h₆ : (valuation (MvPolynomial.aeval v (MvPolynomial.pderiv j g))) = (0 : ℤ) := by sorry
     have h₈ : ∃ (z : Fin 3 → ℤ_[p]), (MvPolynomial.aeval z g = 0) ∧ ∀ i, (1 : ℤ)-(0 : ℤ) ≤
       valuation (z i - v i) := by exact multivariable_hensel (n := 1) (k := 0) hk h₉ h₆
-    obtain ⟨z, h₁₀⟩ := h₈
-    have h1 : MvPolynomial.aeval z g = 0 := by exact h₁₀.left
+    obtain ⟨z, h1, h12⟩ := h₈
     let gq : (MvPolynomial (Fin 3) ℚ_[p]) := MvPolynomial.map (algebraMap ℤ_[p] ℚ_[p]) g
     let q : Fin 3 → ℚ_[p] := fun i => ((z i) : ℚ_[p])
     have hq : q ≠ 0 ∧ MvPolynomial.aeval (algebraMap ℤ_[p] ℚ_[p]∘z) gq = 0 := by
       constructor
       · unfold q
-        rw [Function.ne_iff] at h₇left
-        obtain ⟨ii, h3⟩ := h₇left
-        have h4 : ((z ii) : ℚ_[p]) ≠ 0 := by sorry
-        rw [Function.ne_iff]
-        exact ⟨ii, h4⟩
+        have h3new : u ≠ 0 := by exact h3again.left
+        rw [Function.ne_iff] at h3new
+        obtain ⟨ii, h3⟩ := h3new
+        have hvzero : toZMod (v ii) ≠ 0 := by
+          have : toZMod (v ii) = (u ii) := by exact congr_fun h₇left ii
+          rw [this]
+          exact h3
+        have h4 : ((z ii) : ℚ_[p]) ≠ 0 := by
+          have hend : toZMod (z ii) = toZMod (v ii) := by
+            rw [← sub_eq_zero, ← map_sub]
+            refine p_dvd_iff_toZMod_eq_zero.mp ?_
+            simp only [sub_zero] at h12
+            specialize h12 ii
+            norm_cast at h12
+            by_cases h0 : z ii - v ii = 0
+            · simp [h0]
+            · rw [← @norm_lt_one_iff_dvd]
+              rw [norm_eq_zpow_neg_valuation h0]
+              refine (zpow_lt_one_iff_right₀ ?_).mpr ?_
+              · exact Nat.one_lt_cast.mpr hp.out.one_lt
+              · omega
+          have h4mini : (z ii) ≠ 0 := by
+            by_contra hzz
+            rw [hzz, map_zero] at hend
+            exact (iff_false_intro hvzero).mp (id (Eq.symm hend))
+          rw [coe_ne_zero]
+          exact h4mini
+        exact Ne.symm (mt (congrArg fun a ↦ a ii) (id (Ne.symm h4)))
       · unfold gq
         rw [aeval_map_algebraMap]
         have h2 := congr_arg (algebraMap ℤ_[p] ℚ_[p]) h1
         exact (aeval_algebraMap_eq_zero_iff ℚ_[p] z g).mpr h1
     have hx : ∃ x : Fin 3 → ℚ_[p], x ≠ 0 ∧ MvPolynomial.aeval x gq = 0 := by exact ⟨q, hq⟩
-    obtain ⟨x1, h9⟩ := hx
-    have h110 : x1 ≠ 0 := h9.left
-    have h111 : (aeval x1) gq = 0 := h9.right
+    obtain ⟨x1, h110, h111⟩ := hx
     have h₄ : ∃ x x_1 x_2 : ℚ_[p], (x = 0 → x_1 = 0 → ¬x_2 = 0) ∧ x ^ 2 - (unitPart (Units.mk0 a ha)
       : ℚ_[p]) * x_1 ^ 2 - ↑↑(unitPart (Units.mk0 b hb)) * x_2 ^ 2 = 0 := by
       let P : MvPolynomial (Fin 3) ℚ_[p] := X 0 ^ 2 - C (unitPart (Units.mk0 a ha) : ℚ_[p])
