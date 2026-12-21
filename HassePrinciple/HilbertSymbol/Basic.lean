@@ -496,9 +496,29 @@ lemma odd_padic_unitPart_unitPart :
     - C (unitPart (Units.mk0 b hb) : ℤ_[p]) * X 2 ^ 2
   let f : (MvPolynomial (Fin 3) (ZMod p)) := (map (PadicInt.toZMod) g)
   have h₁ : f.totalDegree < 3 := by
-    have : f.totalDegree = 2 := by sorry
-    rw [this]
-    decide
+    have : (X 0 ^ 2 - C (unitPart (Units.mk0 a ha) : ℤ_[p]) * X 1 ^ 2
+    - C (unitPart (Units.mk0 b hb) : ℤ_[p]) * X 2 ^ 2).totalDegree ≤ 2 := by
+      calc (X 0 ^ 2 - C (unitPart (Units.mk0 a ha) : ℤ_[p]) * X 1 ^ 2
+    - C (unitPart (Units.mk0 b hb) : ℤ_[p]) * X 2 ^ 2).totalDegree
+        _ ≤ max (X 0 ^ 2 - C (unitPart (Units.mk0 a ha) : ℤ_[p]) * X 1 ^ 2).totalDegree
+          (C (unitPart (Units.mk0 b hb) : ℤ_[p]) * X 2 ^ 2).totalDegree := totalDegree_sub _ _
+        _ ≤ max (max (X 0 ^ 2).totalDegree
+          (C (unitPart (Units.mk0 a ha) : ℤ_[p]) * X 1 ^ 2).totalDegree)
+          (C (unitPart (Units.mk0 b hb) : ℤ_[p]) * X 2 ^ 2).totalDegree
+          := max_le_max_right _ (totalDegree_sub _ _)
+        _ ≤ max (max (X 0 ^ 2).totalDegree ((C (unitPart (Units.mk0 a ha) : ℤ_[p])).totalDegree
+          + (X 1 ^ 2).totalDegree)) ((C (unitPart (Units.mk0 b hb) : ℤ_[p])).totalDegree
+          + (X 2 ^ 2).totalDegree) := by gcongr <;> exact totalDegree_mul _ _
+        _ ≤ 2 := by simp
+    have hextra : g.totalDegree ≤ 2 := by
+      refine IsHomogeneous.totalDegree_le ?_
+      dsimp only [g]
+      refine (IsHomogeneous.sub ?_ ?_).sub ?_
+      · exact isHomogeneous_X_pow 0 2
+      · exact (isHomogeneous_X_pow 1 2).C_mul _
+      · exact (isHomogeneous_X_pow 2 2).C_mul _
+    have : f.totalDegree ≤ 2 := (Finset.sup_mono (support_map_subset _ _)).trans hextra
+    linarith
   have h₂ : p ∣ Fintype.card {x : Fin 3 → (ZMod p) // MvPolynomial.eval x f = 0 } := by
     exact char_dvd_card_solutions p h₁
   have h₃ : ∃ u : Fin 3 → (ZMod p), u ≠ 0 ∧ MvPolynomial.aeval u f = 0 := by
