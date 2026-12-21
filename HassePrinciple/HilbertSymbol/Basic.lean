@@ -717,7 +717,14 @@ theorem of_neg_one_of_neg_one :
   apply (Set.finite_singleton ⟨2, prime_two⟩).subset
   intro ⟨p, hp⟩ hne
   by_contra hcon
-  have hp2 : p ≠ 2 := by contrapose hcon; aesop
+  exact hne (neg_one_neg_one_eq_one hcon)
+
+/-- Fix b a prime. Away from 2 and b, the Hilbert symbol of -1 and b is 1. -/
+lemma neg_one_prime_eq_one {b : ℕ} {p : Primes} (hb : Nat.Prime b) (hp2 : p ≠ ⟨2, prime_two⟩)
+  (hpb : p ≠ ⟨b, hb⟩) : hilbertSym ((-1 : ℚ) : ℚ_[p]) (b : ℚ) = 1 := by
+  obtain ⟨p, hp⟩ := p
+  have hp2' : p ≠ 2 := fun h ↦ hp2 (Subtype.ext h)
+  have hpr : p ≠ b := fun h ↦ hpb (Subtype.ext h)
   have hfact : Fact (Nat.Prime p) := ⟨hp⟩
   exact eq_one_of_valuation_zero hp2'
     (IsNegOneOrPrime.valuation_ne_zero (Or.inl rfl))
