@@ -563,6 +563,13 @@ lemma odd_padic_unitPart_unitPart :
     refine mt (fun h => ?_) this
     ext i
     simp [h]
+  have : u ≠ 0 := by exact h₃.left
+  rw [Function.ne_iff] at this
+  obtain ⟨ii, hu_ne⟩ := this
+  have hv_ne : toZMod (v ii) ≠ 0 := by
+    have : toZMod (v ii) = (u ii) := by exact congr_fun h₄left ii
+    rw [this]
+    exact hu_ne
   have hx : ∃ x : Fin 3 → ℚ_[p], x ≠ 0 ∧ MvPolynomial.aeval x gQ = 0 := by
     rcases h₄right with h_eval | h_hensel
     · let q : Fin 3 → ℚ_[p] := fun i => ((v i) : ℚ_[p])
@@ -579,11 +586,29 @@ lemma odd_padic_unitPart_unitPart :
           exact (aeval_algebraMap_eq_zero_iff ℚ_[p] v g).mpr h_eval
       exact ⟨q, hq⟩
     · have hk : (0 : ℤ) ≤ 2 * 0 ∧ (2 : ℤ) * 0 < 1 := by tauto
-      let j := (1 : Fin 3)
+      let j := (ii : Fin 3)
       have h₆ : (1 : ℤ) ≤ valuation (MvPolynomial.aeval v g) := by
         simp only [Nat.one_le_cast]
         exact h_hensel
-      have h₇ : (valuation (MvPolynomial.aeval v (MvPolynomial.pderiv j g))) = (0 : ℤ) := by sorry
+      have h₇ : (valuation (MvPolynomial.aeval v (MvPolynomial.pderiv ii g))) = (0 : ℤ) := by
+        have : (-1 : ℤ_[p]).valuation = 0 := Padic.valuation_units (-1 : ℤ_[p]ˣ)
+        have : ((unitPart (Units.mk0 a ha))).val.valuation = 0 :=
+          Padic.valuation_units (unitPart (Units.mk0 a ha))
+        have : (2 : ℤ_[p]).valuation = 0 := by sorry
+        have : (v ii).valuation = 0 := by sorry
+        have : (↑(unitPart (Units.mk0 a ha)) * (2 * v ii)) ≠ 0 := by
+          rw [mul_ne_zero_iff]
+          constructor
+          · simp
+          · have : (2 : ℤ_[p]) ≠ 0 := by exact Ne.symm (NeZero.ne' 2)
+            rw [mul_ne_zero_iff_left this]
+            intro h
+            simp [h] at hv_ne
+        simp only [pderiv, Fin.isValue, map_sub, Derivation.leibniz_pow, Nat.add_one_sub_one,
+          pow_one, mkDerivation_X, smul_eq_mul, mul_zero, Derivation.leibniz, nsmul_eq_mul,
+          Nat.cast_ofNat, derivation_C, add_zero, aeval_eq_eval, map_mul, eval_C, eval_ofNat,
+          eval_X, Int.natCast_eq_zero, g]
+        sorry
       have h₈ : ∃ (z : Fin 3 → ℤ_[p]), (MvPolynomial.aeval z g = 0) ∧ ∀ i, (1 : ℤ)-(0 : ℤ) ≤
         valuation (z i - v i) := by exact multivariable_hensel (n := 1) (k := 0) hk h₆ h₇
       obtain ⟨z, h₉, h₁₀⟩ := h₈
@@ -591,13 +616,6 @@ lemma odd_padic_unitPart_unitPart :
       have hq : q ≠ 0 ∧ MvPolynomial.aeval (algebraMap ℤ_[p] ℚ_[p]∘z) gQ = 0 := by
         constructor
         · unfold q
-          have : u ≠ 0 := by exact h₃.left
-          rw [Function.ne_iff] at this
-          obtain ⟨ii, hu_ne⟩ := this
-          have hv_ne : toZMod (v ii) ≠ 0 := by
-            have : toZMod (v ii) = (u ii) := by exact congr_fun h₄left ii
-            rw [this]
-            exact hu_ne
           have hz_ne : ((z ii) : ℚ_[p]) ≠ 0 := by
             have hvz_eq : toZMod (z ii) = toZMod (v ii) := by
               simp only [sub_zero] at h₁₀
