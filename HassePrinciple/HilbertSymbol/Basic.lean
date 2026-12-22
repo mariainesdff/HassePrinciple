@@ -582,10 +582,10 @@ private lemma twoadic_two_unitPart :
     set v := unitPart (Units.mk0 b hb)
     set f : MvPolynomial (Fin 3) ℤ_[2] := X 2 ^ 2 - 2 * X 0 ^ 2 - C v.val * X 1 ^ 2
     set a : Fin 3 → ℤ_[2] := fun _ ↦ (1 : ℤ_[2])
-    have hF : ‖(aeval a) f‖ ≤ 2 ^ (-3 : ℤ) := by sorry
-    have hJ : ‖(aeval a) (pderiv 0 f)‖ = 2 ^ (-1 : ℤ) := by sorry
+    have hF : ‖(aeval a) f‖ ≤ 2 ^ (-1 : ℤ) := by sorry
+    have hJ : ‖(aeval a) (pderiv 0 f)‖ = 2 ^ (0 : ℤ) := by sorry
     have ⟨sol, eq, cond⟩ :=
-      multivariable_hensel' (by norm_num : (0 : ℤ) < 2 * 1 ∧ (2 : ℤ) * 1 < 3) hF hJ
+      multivariable_hensel' (by norm_num : (0 : ℤ) ≤ 2 * 0 ∧ (2 : ℤ) * 0 < 1) hF hJ
     use sol 2, sol 0, sol 1
     constructor
     · simp only [Fin.isValue, coe_eq_zero]
@@ -621,11 +621,75 @@ private lemma twoadic_two_unitPart :
     simp [map_ofNat (toZModPow 3), hs] at eq_mod8
     aesop
 
+private lemma squares_mod8 {u : ℤ_[2]ˣ} : (toZModPow 3) u.val = (1 : ℤ) ↔
+    ∃ s : ℤ_[2]ˣ, u.val = s ^ 2 := by
+  refine ⟨fun h => ?_, fun ⟨s, hs⟩ => ?_⟩
+  · have hmod : IsSquare ((toZModPow 3) u.val) := ⟨1, by simp [h]⟩
+    have hnot : ¬ (2 : ℤ_[2]) ∣ u.val := Irreducible.not_dvd_unit u PadicInt.irreducible_p
+    obtain ⟨s, hs⟩ := PadicInt.isSquare_of_zmodPow hnot hmod
+    have hs_unit : IsUnit s :=
+      (isUnit_pow_iff (n := 2) (by norm_num)).mp (by simp [pow_two, ← hs])
+    exact ⟨hs_unit.unit, by simpa [pow_two, hs_unit.unit_spec] using hs⟩
+  · have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom s)
+    simp [← Units.val_inj] at this
+    aesop
+
+
 private lemma eq_modsq {m : ℤ_[2]ˣ} {n : ℤ} (hn : IsUnit (n : ZMod (2 ^ 3))) :
     ((toZModPow 3) m.val = (n : ℤ) ↔ ∃ s : ℤ_[2]ˣ, m.val = n * s ^ 2) := by
   refine ⟨fun heq ↦ ?_, fun ⟨s, hs⟩ ↦ ?_⟩
-  · ---aaaa
-    sorry
+  · have n' : IsUnit (n : ℤ_[2]) := by
+      rw [PadicInt.isUnit_iff]
+      have hunit : IsUnit (ZMod.castHom (by norm_num) (R := ZMod 2) (n : ZMod (2 ^ 3))) :=
+        IsUnit.map (ZMod.castHom (by norm_num) (R := ZMod 2)) hn
+      have hunit' : IsUnit ((n : ZMod 2)) := by
+        simpa [ZMod.ringHom_map_cast] using hunit
+      have hodd : (n : ZMod 2) = 1 := by
+        generalize (n : ZMod 2) = x at hunit'
+        revert hunit'
+        decide +revert
+      have hnorm : ‖(n : ℤ_[2])‖ ≤ 1 := PadicInt.norm_le_one _
+      have hnot : ¬ ‖(n : ℤ_[2])‖ < 1 := by
+        rw [PadicInt.norm_lt_one_iff_dvd, PadicInt.p_dvd_iff_toZMod_eq_zero]
+        simp [hodd]
+      exact le_antisymm hnorm (not_lt.mp hnot)
+    set u := m * (n'.unit)⁻¹
+    have hu : (toZModPow 3) u.val = (1 : ℤ) := by
+      have hmap : Units.map (toZModPow 3).toMonoidHom n'.unit = hn.unit := by
+        ext
+        simp [n'.unit_spec, hn.unit_spec]
+      have hmapinv : (toZModPow 3) n'.unit.inv = hn.unit.inv := by
+        rw [show (toZModPow 3) n'.unit.inv =
+            (Units.map (toZModPow 3).toMonoidHom n'.unit).inv by simp [Units.map]]
+        rw [hmap]
+      have hinv : (n'.unit⁻¹).val = n'.unit.inv :=
+        (Units.inv_eq_val_inv (a := n'.unit)).symm
+      simp [u]
+      rw [heq]
+      change n * (toZModPow 3) n'.unit⁻¹.val = 1
+      simp only [hinv, hmapinv]
+      calc
+        n * hn.unit.inv = hn.unit.val * hn.unit.inv := by rw [hn.unit_spec]
+        _ = 1 := by rw [Units.val_inv]
+    rw [squares_mod8] at hu
+    obtain ⟨s, hs⟩ := hu
+    have hm : m.val = n'.unit.val * u.val := by
+      have hinv : (n'.unit⁻¹).val = n'.unit.inv :=
+        (Units.inv_eq_val_inv (a := n'.unit)).symm
+      calc
+        m.val = n'.unit.val * (m.val * n'.unit.inv) := by
+          calc
+            m.val = m.val * (n'.unit.val * n'.unit.inv) := by
+              rw [Units.val_inv, mul_one]
+            _ = (m.val * n'.unit.val) * n'.unit.inv := by rw [← mul_assoc]
+            _ = (n'.unit.val * m.val) * n'.unit.inv := by
+              rw [mul_comm m.val n'.unit.val]
+            _ = n'.unit.val * (m.val * n'.unit.inv) := by rw [mul_assoc]
+        _ = n'.unit.val * u.val := by
+          unfold u
+          rfl
+    use s
+    rw [hm, n'.unit_spec, ← hs]
   rw [hs]
   norm_num
   rw [show (toZModPow 3) s.val = Units.map (toZModPow 3).toMonoidHom s by rfl]
