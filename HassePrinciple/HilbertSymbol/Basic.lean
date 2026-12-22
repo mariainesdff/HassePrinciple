@@ -465,7 +465,7 @@ lemma Hensel_helper {g : (MvPolynomial (Fin 3) ℤ_[p])} {u : Fin 3 → (ZMod p)
     (MvPolynomial.aeval v g))) := by
   obtain ⟨h₆,h₄⟩ := h
   let y : Fin 3 → ℤ_[p] := fun i => ((u i).val : ℤ_[p])
-  have h₂: toZMod (MvPolynomial.aeval y g) = MvPolynomial.aeval u (map (PadicInt.toZMod) g) := by
+  have h₁: toZMod (MvPolynomial.aeval y g) = MvPolynomial.aeval u (map (PadicInt.toZMod) g) := by
     simp only [aeval_eq_eval, eval_map]
     rw [eval₂_comp]
     congr 1
@@ -473,13 +473,17 @@ lemma Hensel_helper {g : (MvPolynomial (Fin 3) ℤ_[p])} {u : Fin 3 → (ZMod p)
     simp only [Function.comp_apply]
     rw [map_natCast]
     simp only [ZMod.natCast_val, ZMod.cast_id', id_eq]
-  have h₅ : ((eval y) g = 0 ∨ 1 ≤ valuation (MvPolynomial.aeval y g)) := by
+  have h₂ : toZMod ∘ y = u := by
+    unfold y
+    funext i
+    simp
+  have h₃ : ((eval y) g = 0 ∨ 1 ≤ valuation (MvPolynomial.aeval y g)) := by
     rw [or_iff_not_imp_left]
     intro hleft
     change (eval y) g ≠ 0 at hleft
-    have h₃ : (MvPolynomial.aeval u (map (PadicInt.toZMod) g)) = 0 ↔
+    have : (MvPolynomial.aeval u (map (PadicInt.toZMod) g)) = 0 ↔
       1 ≤ valuation (MvPolynomial.aeval y g) := by
-      rw [← h₂]
+      rw [← h₁]
       simp only [aeval_eq_eval]
       rw [← RingHom.mem_ker, PadicInt.ker_toZMod]
       rw [maximalIdeal_eq_span_p]
@@ -487,15 +491,9 @@ lemma Hensel_helper {g : (MvPolynomial (Fin 3) ℤ_[p])} {u : Fin 3 → (ZMod p)
       · rw [pow_one]
       · have : (eval y) g ≠ 0 := by exact hleft
         exact this
-    rw [h₃] at h₄
+    rw [this] at h₄
     exact h₄
-  have h₅: toZMod ∘ y = u ∧ ((eval y) g = 0 ∨ 1 ≤ valuation (MvPolynomial.aeval y g)) := by
-    constructor
-    · unfold y
-      funext i
-      simp
-    · exact h₅
-  exact ⟨y, h₅⟩
+  exact ⟨y, h₂, h₃⟩
 
 lemma val_helper {v z : ℤ_[p]} (h : 1 ≤ ↑(z - v).valuation) : toZMod z = toZMod v := by
   rw [← sub_eq_zero, ← map_sub]
