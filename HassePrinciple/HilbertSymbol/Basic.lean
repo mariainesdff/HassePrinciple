@@ -652,7 +652,7 @@ private lemma twoadic_two_unitPart :
     aesop
 
 --Is it worth keeping it? It's a corollary of Hensel's application PadicInt.isSquare_of_zmodPow
-private lemma squares_mod8 {u : ℤ_[2]ˣ} : (toZModPow 3) u.val = (1 : ℤ) ↔
+private lemma _root_.ZMod.squares_eight {u : ℤ_[2]ˣ} : (toZModPow 3) u.val = (1 : ℤ) ↔
     ∃ s : ℤ_[2]ˣ, u.val = s ^ 2 := by
   refine ⟨fun h => ?_, fun ⟨s, hs⟩ => ?_⟩
   · have hmod : IsSquare ((toZModPow 3) u.val) := ⟨1, by simp [h]⟩
@@ -665,7 +665,7 @@ private lemma squares_mod8 {u : ℤ_[2]ˣ} : (toZModPow 3) u.val = (1 : ℤ) ↔
     simp [← Units.val_inj] at this
     aesop
 
-private lemma eq_modsq {m : ℤ_[2]ˣ} {n : ℤ} (hn : IsUnit (n : ZMod (2 ^ 3))) :
+private lemma _root_.ZMod.eq_modsq {m : ℤ_[2]ˣ} {n : ℤ} (hn : IsUnit (n : ZMod (2 ^ 3))) :
     ((toZModPow 3) m.val = (n : ℤ) ↔ ∃ s : ℤ_[2]ˣ, m.val = n * s ^ 2) := by
   refine ⟨fun heq ↦ ?_, fun ⟨s, hs⟩ ↦ ?_⟩
   · have n' : IsUnit (n : ℤ_[2]) := by
@@ -682,7 +682,7 @@ private lemma eq_modsq {m : ℤ_[2]ˣ} {n : ℤ} (hn : IsUnit (n : ZMod (2 ^ 3))
         simp [← this]
       simp only [Nat.reducePow, Units.val_mul, map_mul, heq, Int.cast_one, u]
       rw [show n = hn.unit.val by exact hn.unit_spec, this, Units.mul_inv hn.unit]
-    rw [squares_mod8] at hu
+    rw [ZMod.squares_eight] at hu
     obtain ⟨s, hs⟩ := hu
     have hm : m.val = n'.unit.val * u.val := by
       simp only [IsUnit.unit_spec, Units.val_mul, u]
@@ -760,7 +760,7 @@ private lemma twoadic_mul :
   have unit_three : IsUnit ((3 : ℤ) : ZMod (2 ^ 3)) := ⟨⟨3, 3, by aesop, by aesop⟩, by grind⟩
   have unit_negfive : IsUnit ((-5 : ℤ) : ZMod (2 ^ 3)) := ⟨⟨-5, -5, by aesop, by aesop⟩, by grind⟩
   rcases h' with h' | h'
-  · rw [eq_modsq unit_negone, eq_modsq unit_three] at h'
+  · rw [ZMod.eq_modsq unit_negone, ZMod.eq_modsq unit_three] at h'
     obtain ⟨⟨s1, hs1⟩, s2, hs2⟩ := h'
     rw [hs1, hs2]
     push_cast
@@ -773,7 +773,7 @@ private lemma twoadic_mul :
     exact sub_self 3
   have : ((3 : ℤ) : ZMod (2 ^ 3)) = ((-5 : ℤ) : ZMod (2 ^ 3)) := by decide
   nth_rw 2 [this] at h'
-  rw [eq_modsq unit_three, eq_modsq unit_negfive] at h'
+  rw [ZMod.eq_modsq unit_three, ZMod.eq_modsq unit_negfive] at h'
   obtain ⟨⟨s1, hs1⟩, s2, hs2⟩ := h'
   rw [hs1, hs2]
   push_cast
