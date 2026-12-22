@@ -573,13 +573,12 @@ lemma odd_padic_unitPart_unitPart :
   have h₄ : (∃ v : Fin 3 → ℤ_[p], toZMod ∘ v = u ∧ ((eval v) g = 0 ∨
     1 ≤ valuation (MvPolynomial.aeval v g))) := by exact Hensel_helper h₃
   obtain ⟨v,h₄left, h₄right⟩ := h₄
+  have : u ≠ 0 := by exact h₃.left
   have h₅ : v ≠ 0 := by
-    have : u ≠ 0 := by exact h₃.left
     rw [ne_eq, ← h₄left, ← ne_eq] at this
     refine mt (fun h => ?_) this
     ext i
     simp [h]
-  have : u ≠ 0 := by exact h₃.left
   rw [Function.ne_iff] at this
   obtain ⟨ii, hu_ne⟩ := this
   have hv_ne : toZMod (v ii) ≠ 0 := by
