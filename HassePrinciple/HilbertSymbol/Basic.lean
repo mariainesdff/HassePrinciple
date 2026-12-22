@@ -506,6 +506,22 @@ lemma val_helper {v z : ℤ_[p]} (h : 1 ≤ ↑(z - v).valuation) : toZMod z = t
     · exact Nat.one_lt_cast.mpr hp.out.one_lt
     · omega
 
+lemma val_helper2 {z : ℤ_[p]} (h : (toZMod z) ≠ 0) : z.valuation = 0 := by
+  have hz : z ≠ 0 := (ne_of_apply_ne toZMod (by rwa [map_zero]))
+  have : IsUnit z := by
+    rw [PadicInt.isUnit_iff, le_antisymm_iff]
+    refine ⟨PadicInt.norm_le_one z, ?_⟩
+    rw [← not_lt, PadicInt.norm_lt_one_iff_dvd]
+    rintro ⟨a, ha⟩
+    apply h
+    rw [ha, map_mul, map_natCast, CharP.cast_eq_zero, zero_mul]
+  rw [isUnit_iff] at this
+  rw [PadicInt.norm_eq_zpow_neg_valuation hz] at this
+  have hp_pos : (0 : ℝ) < p := Nat.cast_pos.mpr hp.out.pos
+  have hp_ne : (p : ℝ) ≠ 1 := Nat.cast_ne_one.mpr hp.out.ne_one
+  rw [zpow_eq_one_iff_right₀ hp_pos.le hp_ne] at this
+  exact Eq.symm ((fun {a b} ↦ Int.negSucc_add_one_eq_neg_ofNat_iff.mp) (id (Eq.symm this)))
+
 include hp2 in
 /-- Main theorem for odd p, case v(a)=0, v(b)=0. -/
 lemma odd_padic_unitPart_unitPart :
@@ -594,8 +610,17 @@ lemma odd_padic_unitPart_unitPart :
         have : (-1 : ℤ_[p]).valuation = 0 := Padic.valuation_units (-1 : ℤ_[p]ˣ)
         have : ((unitPart (Units.mk0 a ha))).val.valuation = 0 :=
           Padic.valuation_units (unitPart (Units.mk0 a ha))
-        have : (2 : ℤ_[p]).valuation = 0 := by sorry
-        have : (v ii).valuation = 0 := by sorry
+        have : ((unitPart (Units.mk0 b hb))).val.valuation = 0 :=
+          Padic.valuation_units (unitPart (Units.mk0 b hb))
+        have : (2 : ℤ_[p]).valuation = 0 := by
+          have : (toZMod (2 : ℤ_[p])) ≠ 0 := by
+            intro hc
+            rw [← Nat.cast_two, map_natCast, ZMod.natCast_eq_zero_iff] at hc
+            have := Nat.le_of_dvd (by decide) hc
+            have := hp.out.two_le
+            omega
+          exact val_helper2 this
+        have : (v ii).valuation = 0 := by exact val_helper2 hv_ne
         have : (↑(unitPart (Units.mk0 a ha)) * (2 * v ii)) ≠ 0 := by
           rw [mul_ne_zero_iff]
           constructor
@@ -604,11 +629,44 @@ lemma odd_padic_unitPart_unitPart :
             rw [mul_ne_zero_iff_left this]
             intro h
             simp [h] at hv_ne
-        simp only [pderiv, Fin.isValue, map_sub, Derivation.leibniz_pow, Nat.add_one_sub_one,
+        rcases ii with ii | ii | ii
+        · simp only [pderiv, Fin.isValue, map_sub, Derivation.leibniz_pow, Nat.add_one_sub_one,
           pow_one, mkDerivation_X, smul_eq_mul, mul_zero, Derivation.leibniz, nsmul_eq_mul,
           Nat.cast_ofNat, derivation_C, add_zero, aeval_eq_eval, map_mul, eval_C, eval_ofNat,
           eval_X, Int.natCast_eq_zero, g]
-        sorry
+          simp only [Fin.isValue, Fin.zero_eta, Pi.single_eq_same, map_one, mul_one, ne_eq,
+            one_ne_zero, not_false_eq_true, Pi.single_eq_of_ne, map_zero, mul_zero, sub_zero,
+            Fin.reduceEq]
+          rw [PadicInt.valuation_mul (by aesop) (by aesop)]
+          grind
+        · simp only [pderiv, Fin.isValue, map_sub, Derivation.leibniz_pow, Nat.add_one_sub_one,
+          pow_one, mkDerivation_X, smul_eq_mul, mul_zero, Derivation.leibniz,
+          nsmul_eq_mul, Nat.cast_ofNat, derivation_C, add_zero, aeval_eq_eval, map_mul, eval_C,
+          eval_ofNat, eval_X, Int.natCast_eq_zero, g]
+          simp only [Fin.isValue, zero_add, Fin.mk_one, ne_eq, zero_ne_one, not_false_eq_true,
+            Pi.single_eq_of_ne, map_zero, mul_zero, Pi.single_eq_same, map_one, mul_one, zero_sub,
+            Fin.reduceEq, sub_zero]
+          simp_rw [neg_eq_neg_one_mul (↑(unitPart (Units.mk0 a ha)) * (2 * v 1))]
+          rw [PadicInt.valuation_mul (by aesop) (by aesop)]
+          rw [PadicInt.valuation_mul (by aesop) (by aesop)]
+          rw [PadicInt.valuation_mul (by aesop) (by aesop)]
+          grind
+        · simp only [aeval_eq_eval, Int.natCast_eq_zero, pderiv, Fin.isValue, map_sub,
+          Derivation.leibniz_pow, Nat.add_one_sub_one, pow_one, mkDerivation_X, smul_eq_mul,
+          mul_zero, Derivation.leibniz, nsmul_eq_mul, Nat.cast_ofNat, derivation_C, add_zero, g,
+          Fin.isValue, Pi.single, Fin.isValue, ne_eq, Fin.zero_eq_mk, Nat.add_eq_zero_iff,
+          one_ne_zero, and_false, and_self, not_false_eq_true, Function.update_of_ne, Pi.zero_apply,
+          mul_zero, Fin.one_eq_mk, Nat.add_eq_right, sub_self, zero_sub]
+          simp only [Fin.isValue, map_neg, map_mul, eval_C, eval_ofNat, eval_X]
+          simp only [Function.update]
+          split_ifs with h
+          · simp only [Fin.isValue, eq_rec_constant, map_one, mul_one]
+            simp_rw [neg_eq_neg_one_mul (↑(unitPart (Units.mk0 b hb)) * (2 * v 2))]
+            rw [PadicInt.valuation_mul (by aesop) (by aesop)]
+            rw [PadicInt.valuation_mul (by aesop) (by aesop)]
+            rw [PadicInt.valuation_mul (by aesop) (by aesop)]
+            grind
+          · simp
       have h₈ : ∃ (z : Fin 3 → ℤ_[p]), (MvPolynomial.aeval z g = 0) ∧ ∀ i, (1 : ℤ)-(0 : ℤ) ≤
         valuation (z i - v i) := by exact multivariable_hensel (n := 1) (k := 0) hk h₆ h₇
       obtain ⟨z, h₉, h₁₀⟩ := h₈
