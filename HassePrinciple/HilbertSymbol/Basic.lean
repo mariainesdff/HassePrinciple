@@ -560,6 +560,231 @@ lemma twoadic_unitPart_unitPart :
       rw [← eq_mod4]
       ring
 
+open MvPolynomial in
+private lemma twoadic_two_unitPart :
+    hilbertSym (2 : ℚ_[2]) ((unitPart (Units.mk0 b hb))) =
+      Int.negOnePow (omega (unitPart (Units.mk0 b hb))) := by
+  simp only [omega]
+  split_ifs with h
+  · rcases h with h | h
+    · have h' : (toZModPow 3) (unitPart (Units.mk0 b hb)).val =
+        Units.map (toZModPow 3).toMonoidHom (unitPart (Units.mk0 b hb)) := rfl
+      simp only [h, Nat.reducePow, Units.val_one] at h'
+      have hsq : IsSquare ((toZModPow 3) (unitPart (Units.mk0 b hb)).val) := ⟨1, by grind⟩
+      have nedvd : ¬ (2 ∣ (unitPart (Units.mk0 b hb)).val) :=
+        Irreducible.not_dvd_unit _ PadicInt.irreducible_p
+      have ⟨k, hk⟩ := PadicInt.isSquare_of_zmodPow nedvd hsq
+      rw [hk, ← pow_two, coe_pow, eq_one_of_right_square (by aesop) (by aesop), Int.negOnePow_zero,
+        Units.val_one]
+    --multivar hensel
+    simp only [Int.negOnePow_zero, Units.val_one, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+      coe_eq_zero, Units.ne_zero, eq_one_iff_exists_solution, Prod.mk.injEq, not_and]
+    set v := unitPart (Units.mk0 b hb)
+    set f : MvPolynomial (Fin 3) ℤ_[2] := X 2 ^ 2 - 2 * X 0 ^ 2 - C v.val * X 1 ^ 2
+    set a : Fin 3 → ℤ_[2] := fun _ ↦ (1 : ℤ_[2])
+    have hF : ‖(aeval a) f‖ ≤ 2 ^ (-3 : ℤ) := by
+      simp only [Fin.isValue, aeval_eq_eval, map_sub, map_pow, eval_X, one_pow, map_mul, eval_ofNat,
+        mul_one, eval_C, Int.reduceNeg, zpow_neg, zpow_ofNat, a, f]
+      ring_nf
+      have : (toZModPow 3) v.val = -1 := by
+        rw [show (toZModPow 3) v.val = Units.map (toZModPow 3).toMonoidHom v by rfl, h]
+        simp
+      have ⟨x, hx⟩ : 8 ∣ 1 + v.val := by
+        rw [show 8 = ((2 : ℕ) : ℤ_[2]) ^ 3 by ring, PadicInt.pow_p_dvd_iff_toZModPow_eq_zero]
+        simp [this]
+      rw [show -1 - v.val = - (1 + v.val) by ring, norm_neg, hx]
+      simp only [norm_mul, one_div, ge_iff_le]
+      have : ‖x‖ ≤ 1 := norm_le_one x
+      have : ‖(8 : ℤ_[2])‖ = 8⁻¹ := by
+        rw [show (8 : ℤ_[2]) = 2 ^ 3 by norm_num]
+        simp only [norm_pow]
+        rw [← Nat.cast_two (R := ℤ_[2]), PadicInt.norm_p]
+        norm_num
+      rw [← mul_one 8⁻¹]
+      exact mul_le_mul (by aesop) (by aesop) (by aesop) (by aesop)
+    have hJ : ‖(aeval a) (pderiv 2 f)‖ = 2 ^ (-1 : ℤ) := by
+      simp only [aeval, Algebra.algebraMap_self, pderiv, Fin.isValue, map_sub,
+        Derivation.leibniz_pow, Nat.add_one_sub_one, pow_one, mkDerivation_X, Pi.single_eq_same,
+        smul_eq_mul, mul_one, nsmul_eq_mul, Nat.cast_ofNat, Derivation.leibniz, ne_eq, Fin.reduceEq,
+        not_false_eq_true, Pi.single_eq_of_ne, mul_zero, zero_add, derivation_C, add_zero, sub_zero,
+        AlgHom.coe_mk, coe_eval₂Hom, eval₂_mul, eval₂_ofNat, eval₂_X, eval₂_pow, one_pow, eval₂_id,
+        one_mul, Int.reduceNeg, zpow_neg, zpow_ofNat, a, f]
+      ring_nf
+      rw [show (2 : MvPolynomial (Fin 3) ℤ_[2]) = C 2 by rfl]
+      simp only [Fin.isValue, derivation_C, map_zero, sub_zero, one_div]
+      rw [← Nat.cast_two (R := ℤ_[2]), PadicInt.norm_p]
+      norm_num
+    have ⟨sol, eq, cond⟩ :=
+      multivariable_hensel' (by norm_num : (0 : ℤ) ≤ 2 * 1 ∧ (2 : ℤ) * 1 < 3) hF hJ
+    use sol 2, sol 0, sol 1
+    constructor
+    · simp only [Fin.isValue, coe_eq_zero]
+      intro _ hx _
+      specialize cond 0
+      simp [a, hx] at cond
+      linarith
+    rw [← coe_eq_zero] at eq
+    simp only [Fin.isValue, ← eq, aeval_eq_eval, map_sub, map_pow, eval_X, map_mul, eval_ofNat,
+      eval_C, PadicInt.coe_sub, coe_pow, PadicInt.coe_mul, sub_left_inj, sub_right_inj,
+      mul_eq_mul_right_iff, f]
+    exact Or.inl rfl
+  revert h
+  contrapose!
+  intro h
+  simp only [Int.negOnePow_one, Units.val_neg, Units.val_one, Int.reduceNeg] at h
+  rw [← eq_one_iff_ne_neg_one (by aesop) (by aesop),
+    eq_one_iff_exists_solution (by aesop) (by aesop)] at h
+  obtain ⟨z, x, y, hnonzero, heq⟩ := h
+  have ⟨z, y, x, hsol⟩ := exists_nontrivial_units_zero (by grind : x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) heq
+  have eq_mod8 := congr_arg (toZModPow 3) hsol
+  have h' (u : ℤ_[2]ˣ) : toZModPow 3 u.val ^ 2 = 1 := by
+    have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom u)
+    simp [← Units.val_inj] at this
+    aesop
+  simp only [Nat.reducePow, Nat.cast_ofNat, map_sub, map_pow, h', map_mul, mul_one,
+    map_zero] at eq_mod8
+  rw [sub_eq_zero] at eq_mod8
+  symm at eq_mod8
+  have squares : ∀ x' : ZMod (2 ^ 3), x' ^ 2 = 0 ∨ x' ^ 2 = 1 ∨ x' ^ 2 = 4 := by decide
+  rcases squares ((toZModPow 3) x) with hs | hs | hs
+  all_goals
+    simp [map_ofNat (toZModPow 3), hs] at eq_mod8
+    aesop
+
+--Is it worth keeping it? It's a corollary of Hensel's application PadicInt.isSquare_of_zmodPow
+private lemma _root_.ZMod.squares_eight {u : ℤ_[2]ˣ} : (toZModPow 3) u.val = (1 : ℤ) ↔
+    ∃ s : ℤ_[2]ˣ, u.val = s ^ 2 := by
+  refine ⟨fun h => ?_, fun ⟨s, hs⟩ => ?_⟩
+  · have hmod : IsSquare ((toZModPow 3) u.val) := ⟨1, by simp [h]⟩
+    have hnot : ¬ (2 : ℤ_[2]) ∣ u.val := Irreducible.not_dvd_unit u PadicInt.irreducible_p
+    obtain ⟨s, hs⟩ := PadicInt.isSquare_of_zmodPow hnot hmod
+    have hs_unit : IsUnit s :=
+      (isUnit_pow_iff (n := 2) (by norm_num)).mp (by simp [pow_two, ← hs])
+    exact ⟨hs_unit.unit, by simpa [pow_two, hs_unit.unit_spec] using hs⟩
+  · have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom s)
+    simp [← Units.val_inj] at this
+    aesop
+
+private lemma _root_.ZMod.eq_modsq {m : ℤ_[2]ˣ} {n : ℤ} (hn : IsUnit (n : ZMod (2 ^ 3))) :
+    ((toZModPow 3) m.val = (n : ℤ) ↔ ∃ s : ℤ_[2]ˣ, m.val = n * s ^ 2) := by
+  refine ⟨fun heq ↦ ?_, fun ⟨s, hs⟩ ↦ ?_⟩
+  · have n' : IsUnit (n : ℤ_[2]) := by
+      rw [PadicInt.isUnit_iff]
+      have hunit : IsUnit ((n : ZMod 2)) := by
+        simpa [ZMod.ringHom_map_cast] using IsUnit.map (ZMod.castHom (by norm_num) (R := ZMod 2)) hn
+      refine le_antisymm (PadicInt.norm_le_one n) (not_lt.mp ?_)
+      rw [PadicInt.norm_lt_one_iff_dvd, PadicInt.p_dvd_iff_toZMod_eq_zero]
+      aesop
+    set u := m * (n'.unit)⁻¹
+    have hu : (toZModPow 3) u.val = (1 : ℤ) := by
+      have : (toZModPow 3) ↑n'.unit⁻¹ = hn.unit⁻¹.val := by
+        have : Units.map (toZModPow 3).toMonoidHom n'.unit = hn.unit := by ext; simp
+        simp [← this]
+      simp only [Nat.reducePow, Units.val_mul, map_mul, heq, Int.cast_one, u]
+      rw [show n = hn.unit.val by exact hn.unit_spec, this, Units.mul_inv hn.unit]
+    rw [ZMod.squares_eight] at hu
+    obtain ⟨s, hs⟩ := hu
+    have hm : m.val = n'.unit.val * u.val := by
+      simp only [IsUnit.unit_spec, Units.val_mul, u]
+      rw [← mul_assoc, mul_comm (n : ℤ_[2]) _, mul_assoc]
+      change ↑m = ↑m * (n'.unit.val * ↑n'.unit⁻¹)
+      aesop
+    exact ⟨s, by rw [hm, n'.unit_spec, ← hs]⟩
+  rw [hs]
+  norm_num
+  rw [show (toZModPow 3) s.val = Units.map (toZModPow 3).toMonoidHom s by rfl]
+  generalize ((Units.map (toZModPow 3).toMonoidHom) s) = s'
+  rcases ZMod.units_eight s' with hs' | hs' | hs' | hs'
+  all_goals
+    simp only [Nat.reducePow, hs', IsUnit.mul_eq_left hn]
+    decide
+
+private lemma twoadic_mul :
+    hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * 2) ((unitPart (Units.mk0 b hb))) =
+      hilbertSym (2 : ℚ_[2]) ((unitPart (Units.mk0 b hb))) *
+        hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[2]) ((unitPart (Units.mk0 b hb))) := by
+  set u := unitPart (Units.mk0 a ha)
+  set v := unitPart (Units.mk0 b hb)
+  by_cases h : hilbertSym (2 : ℚ_[2]) v = 1 ∨ hilbertSym (u : ℚ_[2]) v = 1
+  · rcases h with h | h
+    · rw [mul_comm, left_mul_eq_of_eq_one h]
+    grind [left_mul_eq_of_eq_one h]
+  have heq3 : (toZModPow 3) v.val = (3 : ℤ) ∨
+      (toZModPow 3) v.val = (-3 : ℤ) := by
+    have := ZMod.units_eight (Units.map (toZModPow 3).toMonoidHom (unitPart (Units.mk0 b hb)))
+    simp [u, v, twoadic_two_unitPart, omega, Int.negOnePow] at h
+    simp [← Units.val_inj] at this h
+    tauto
+  have heq1 : ((toZModPow 3) u.val = (-1 : ℤ) ∨
+      (toZModPow 3) u.val = (3 : ℤ)) ∧
+      ((toZModPow 3) v.val = (-1 : ℤ) ∨
+      (toZModPow 3) v.val = (3 : ℤ)) := by
+    simp only [twoadic_unitPart_unitPart, Int.negOnePow, mul_ite, Nat.reducePow,
+      RingHom.toMonoidHom_eq_coe, ← Units.val_inj, Units.coe_map, MonoidHom.coe_ofClass,
+      Units.val_one, mul_zero, mul_one, pow_ite, zpow_ofNat, pow_zero, pow_one, Units.val_eq_one,
+      ite_eq_left_iff, Units.val_neg, Int.reduceNeg, reduceCtorEq, imp_false, Decidable.not_not,
+      not_or, not_imp, v, u] at h
+    have := ZMod.units_four (Units.map (toZModPow 2).toMonoidHom u)
+    have := ZMod.units_four (Units.map (toZModPow 2).toMonoidHom v)
+    have cast_u :
+        ZMod.castHom (by simp) (R := ZMod (2 ^ 2)) (Units.map (toZModPow 3).toMonoidHom u).val =
+        (Units.map (toZModPow 2).toMonoidHom u).val := by
+      simp [ZMod.castHom, ← PadicInt.zmod_cast_comp_toZModPow 2 3 (by norm_num)]
+    have cast_v :
+        ZMod.castHom (by simp) (R := ZMod (2 ^ 2)) (Units.map (toZModPow 3).toMonoidHom v).val =
+        (Units.map (toZModPow 2).toMonoidHom v).val := by
+      simp [ZMod.castHom, ← PadicInt.zmod_cast_comp_toZModPow 2 3 (by norm_num)]
+    simp only [Nat.reducePow, Int.cast_ofNat, Int.reduceNeg, Int.cast_neg,
+      RingHom.toMonoidHom_eq_coe, ← Units.val_inj, Units.coe_map, MonoidHom.coe_ofClass,
+      Units.val_one, Units.val_neg, ZMod.castHom_apply, Int.cast_one] at *
+    generalize (toZModPow 2) (unitPart (Units.mk0 a ha)).val = x at *
+    generalize (toZModPow 2) (unitPart (Units.mk0 b hb)).val = y at *
+    have : x = -1 ∧ y = -1 := by tauto
+    rw [← cast_u, ← cast_v] at this
+    revert this
+    generalize (toZModPow 3) (unitPart (Units.mk0 a ha)).val = x
+    generalize (toZModPow 3) (unitPart (Units.mk0 b hb)).val = y
+    decide +revert
+  have h' : ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = (-1 : ℤ) ∧
+      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ)) ∨
+      ((toZModPow 3) (unitPart (Units.mk0 a ha)).val = (3 : ℤ) ∧
+      (toZModPow 3) (unitPart (Units.mk0 b hb)).val = (3 : ℤ)) := by
+    revert heq3 heq1
+    generalize (toZModPow 3) (unitPart (Units.mk0 a ha)).val = u
+    generalize (toZModPow 3) (unitPart (Units.mk0 b hb)).val = v
+    decide +revert
+  simp only [not_or, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, coe_eq_zero, Units.ne_zero,
+    ← eq_neg_one_iff_not_one, Int.reduceNeg] at h
+  simp only [h.1, Int.reduceNeg, h.2, mul_neg, mul_one, neg_neg]
+  have unit_negone : IsUnit ((-1 : ℤ) : ZMod (2 ^ 3)) := by aesop
+  have unit_three : IsUnit ((3 : ℤ) : ZMod (2 ^ 3)) := ⟨⟨3, 3, by aesop, by aesop⟩, by grind⟩
+  have unit_negfive : IsUnit ((-5 : ℤ) : ZMod (2 ^ 3)) := ⟨⟨-5, -5, by aesop, by aesop⟩, by grind⟩
+  rcases h' with h' | h'
+  · rw [ZMod.eq_modsq unit_negone, ZMod.eq_modsq unit_three] at h'
+    obtain ⟨⟨s1, hs1⟩, s2, hs2⟩ := h'
+    rw [hs1, hs2]
+    push_cast
+    rw [mul_comm _ 2, ← mul_assoc, mul_square_eq (by aesop) (by aesop),
+      eq_one_iff_exists_solution (by aesop) (by aesop)]
+    use 1, 1, 1
+    simp only [ne_eq, Prod.mk.injEq, one_ne_zero, and_self, not_false_eq_true, one_pow, mul_neg,
+      mul_one, sub_neg_eq_add, true_and]
+    ring_nf
+    exact sub_self 3
+  have : ((3 : ℤ) : ZMod (2 ^ 3)) = ((-5 : ℤ) : ZMod (2 ^ 3)) := by decide
+  nth_rw 2 [this] at h'
+  rw [ZMod.eq_modsq unit_three, ZMod.eq_modsq unit_negfive] at h'
+  obtain ⟨⟨s1, hs1⟩, s2, hs2⟩ := h'
+  rw [hs1, hs2]
+  push_cast
+  rw [mul_comm _ 2, ← mul_assoc, mul_square_eq (by aesop) (by aesop),
+    eq_one_iff_exists_solution (by aesop) (by aesop)]
+  use 1, 1, 1
+  simp only [ne_eq, Prod.mk.injEq, one_ne_zero, and_self, not_false_eq_true, one_pow, mul_one,
+    sub_neg_eq_add, true_and]
+  change (1 : ℚ_[2]) - 2 * (3 : ℚ_[2]) + 5 = 0
+  norm_num
+
 /-- Given `a`, `b` in `ℚ_[2]`, the Hilbert Symbol of the unit part of `a` times `2`and `b` is `-1`
 to the power of `ε` of the unit part of `a` times `ε` of the unit part of `b` plus `ω` of the
 unit part of `b`. -/
@@ -567,7 +792,8 @@ lemma twoadic_unitPart_mul_two_unitPart :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * 2) ((unitPart (Units.mk0 b hb))) =
       Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) * epsilon (unitPart (Units.mk0 b hb)) +
       omega (unitPart (Units.mk0 b hb))) := by
-  sorry
+  rw [twoadic_mul, twoadic_unitPart_unitPart, twoadic_two_unitPart, Int.negOnePow_add, mul_comm]
+  exact_mod_cast rfl
 
 /-- Given `a`, `b` in `ℚ_[2]`, the Hilbert Symbol of the unit part of `a` times `2`and `b` times
 `2` is `-1` to the power of `ε` of the unit part of `a` times `ε` of the unit part of `b` plus `ω`
@@ -576,7 +802,27 @@ lemma twoadic_unitPart_mul_two_unitPart_mul_two :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[2]) * 2) ((unitPart (Units.mk0 b hb)) * 2) =
       Int.negOnePow (epsilon (unitPart (Units.mk0 a ha)) * epsilon (unitPart (Units.mk0 b hb)) +
       omega (unitPart (Units.mk0 b hb)) + omega (unitPart (Units.mk0 a ha))) := by
-  sorry
+  set u := unitPart (Units.mk0 a ha) with hu
+  set v := unitPart (Units.mk0 b hb) with hv
+  have h1 : hilbertSym ((u : ℚ_[2]) * 2) (v * 2) = hilbertSym ((u : ℚ_[2]) * 2) (- u * v) := by
+    nth_rw 2 [← mul_right_square_eq (by norm_num : (2 : ℚ_[2]) ≠ 0)]
+    rw [show - (u : ℚ_[2]) * v * 2 ^ 2 = - ((u * 2) * (v * 2)) by ring, right_neg_mul]
+  have h2 : - u * v = unitPart (Units.mk0 (- a * b) (by aesop)) := by
+    have hval : (-(a * b : ℚ_[2])).valuation = a.valuation + b.valuation := by
+      rw [show -(a * b : ℚ_[2]) = (-1) * (a * b) by ring,
+        Padic.valuation_mul (by norm_num) (mul_ne_zero ha hb),
+        Padic.valuation_mul ha hb, show (-1 : ℚ_[2]) = ((-1 : ℚ) : ℚ_[2]) by norm_num,
+        Padic.valuation_ratCast]
+      norm_num
+    ext
+    push_cast
+    simp [neg_mul, u, v, unitPart, hval, zpow_add₀ (by norm_num : (2 : ℚ_[2]) ≠ 0)]
+    ring
+  have : epsilon (-1 : ℤ_[2]ˣ) = 1 := by simp [epsilon]; tauto
+  have : omega (-1 : ℤ_[2]ˣ) = 0 := by simp [omega]
+  rw_mod_cast [h1, h2, twoadic_unitPart_mul_two_unitPart (by aesop) (by aesop), ← h2,
+    Int.negOnePow_eq_iff, ← ZMod.intCast_eq_zero_iff_even]
+  grind [epsilon_hom_mod2, neg_eq_neg_one_mul, omega_hom_mod2]
 
 --reduce to (a, b) = (u_a * 2 ^ (v_2(a) mod 2), u_b * 2 ^ (v_2(b) mod 2))
 private lemma twoadic_eq_uniPart_mul_two_pow_valuation_mod_two :

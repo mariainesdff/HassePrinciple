@@ -262,7 +262,7 @@ partial derivatives, with 0 < 2k < n, then there exists a solution in ℤ_[p], w
 a modulo p^{n-k}. -/
 theorem multivariable_hensel {p : ℕ} [Fact (Nat.Prime p)] {m : ℕ}
     {f : MvPolynomial (Fin m) ℤ_[p]} {a : Fin m → ℤ_[p]}
-    {n k : ℤ} (hk : 0 < 2 * k ∧ 2 * k < n) {j : Fin m}
+    {n k : ℤ} (hk : 0 ≤ 2 * k ∧ 2 * k < n) {j : Fin m}
     (hF : n ≤ valuation (MvPolynomial.aeval a f))
     (hJ : valuation (MvPolynomial.aeval a (MvPolynomial.pderiv j f)) = k) :
       ∃ (z : Fin m → ℤ_[p]), (MvPolynomial.aeval z f = 0) ∧
@@ -272,7 +272,7 @@ theorem multivariable_hensel {p : ℕ} [Fact (Nat.Prime p)] {m : ℕ}
 /-- Same theorem, in terms of norms. TODO: Keep one. -/
 theorem multivariable_hensel' {p : ℕ} [Fact (Nat.Prime p)] {m : ℕ}
     {f : MvPolynomial (Fin m) ℤ_[p]} {a : Fin m → ℤ_[p]}
-    {n k : ℤ} (hk : 0 < 2 * k ∧ 2 * k < n) {j : Fin m}
+    {n k : ℤ} (hk : 0 ≤ 2 * k ∧ 2 * k < n) {j : Fin m}
     (hF : ‖(MvPolynomial.aeval a) f‖ ≤ p ^ (-n))
     (hJ : ‖(MvPolynomial.aeval a) (MvPolynomial.pderiv j f)‖ = p ^ (-k)) :
       ∃ (z : Fin m → ℤ_[p]), (MvPolynomial.aeval z f = 0) ∧ ∀ i, ‖z i - a i‖ < p ^ (-n + k) := by
