@@ -582,10 +582,37 @@ private lemma twoadic_two_unitPart :
     set v := unitPart (Units.mk0 b hb)
     set f : MvPolynomial (Fin 3) ℤ_[2] := X 2 ^ 2 - 2 * X 0 ^ 2 - C v.val * X 1 ^ 2
     set a : Fin 3 → ℤ_[2] := fun _ ↦ (1 : ℤ_[2])
-    have hF : ‖(aeval a) f‖ ≤ 2 ^ (-1 : ℤ) := by sorry
-    have hJ : ‖(aeval a) (pderiv 0 f)‖ = 2 ^ (0 : ℤ) := by sorry
+    have hF : ‖(aeval a) f‖ ≤ 2 ^ (-3 : ℤ) := by
+      simp only [Fin.isValue, aeval_eq_eval, map_sub, map_pow, eval_X, one_pow, map_mul, eval_ofNat,
+        mul_one, eval_C, Int.reduceNeg, zpow_neg, zpow_ofNat, a, f]
+      ring_nf
+      have : (toZModPow 3) v.val = -1 := by
+        rw [show (toZModPow 3) v.val = Units.map (toZModPow 3).toMonoidHom v by rfl, h]
+        simp
+      have ⟨x, hx⟩ : 8 ∣ 1 + v.val := by
+        rw [show 8 = ((2 : ℕ) : ℤ_[2]) ^ 3 by ring, PadicInt.pow_p_dvd_iff_toZModPow_eq_zero]
+        simp [this]
+      rw [show -1 - v.val = - (1 + v.val) by ring, norm_neg, hx]
+      simp only [norm_mul, one_div, ge_iff_le]
+      have : ‖x‖ ≤ 1 := norm_le_one x
+      have : ‖(8 : ℤ_[2])‖ = 8⁻¹ := by
+        rw [show (8 : ℤ_[2]) = 2 ^ 3 by norm_num]
+        simp only [norm_pow]
+        rw [← Nat.cast_two (R := ℤ_[2]), PadicInt.norm_p]
+        norm_num
+      rw [← mul_one 8⁻¹]
+      exact mul_le_mul (by aesop) (by aesop) (by aesop) (by aesop)
+
+    have hJ : ‖(aeval a) (pderiv 2 f)‖ = 2 ^ (-1 : ℤ) := by
+      simp [pderiv, f, a, aeval]
+
+
+      ring_nf
+
+
+      sorry
     have ⟨sol, eq, cond⟩ :=
-      multivariable_hensel' (by norm_num : (0 : ℤ) ≤ 2 * 0 ∧ (2 : ℤ) * 0 < 1) hF hJ
+      multivariable_hensel' (by norm_num : (0 : ℤ) ≤ 2 * 1 ∧ (2 : ℤ) * 1 < 3) hF hJ
     use sol 2, sol 0, sol 1
     constructor
     · simp only [Fin.isValue, coe_eq_zero]
@@ -621,6 +648,7 @@ private lemma twoadic_two_unitPart :
     simp [map_ofNat (toZModPow 3), hs] at eq_mod8
     aesop
 
+--Is it worth keeping it? It's a corollary of Hensel's application PadicInt.isSquare_of_zmodPow
 private lemma squares_mod8 {u : ℤ_[2]ˣ} : (toZModPow 3) u.val = (1 : ℤ) ↔
     ∃ s : ℤ_[2]ˣ, u.val = s ^ 2 := by
   refine ⟨fun h => ?_, fun ⟨s, hs⟩ => ?_⟩
