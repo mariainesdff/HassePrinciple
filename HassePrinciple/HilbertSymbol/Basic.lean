@@ -602,15 +602,18 @@ private lemma twoadic_two_unitPart :
         norm_num
       rw [← mul_one 8⁻¹]
       exact mul_le_mul (by aesop) (by aesop) (by aesop) (by aesop)
-
     have hJ : ‖(aeval a) (pderiv 2 f)‖ = 2 ^ (-1 : ℤ) := by
-      simp [pderiv, f, a, aeval]
-
-
+      simp only [aeval, Algebra.algebraMap_self, pderiv, Fin.isValue, map_sub,
+        Derivation.leibniz_pow, Nat.add_one_sub_one, pow_one, mkDerivation_X, Pi.single_eq_same,
+        smul_eq_mul, mul_one, nsmul_eq_mul, Nat.cast_ofNat, Derivation.leibniz, ne_eq, Fin.reduceEq,
+        not_false_eq_true, Pi.single_eq_of_ne, mul_zero, zero_add, derivation_C, add_zero, sub_zero,
+        AlgHom.coe_mk, coe_eval₂Hom, eval₂_mul, eval₂_ofNat, eval₂_X, eval₂_pow, one_pow, eval₂_id,
+        one_mul, Int.reduceNeg, zpow_neg, zpow_ofNat, a, f]
       ring_nf
-
-
-      sorry
+      rw [show (2 : MvPolynomial (Fin 3) ℤ_[2]) = C 2 by rfl]
+      simp only [Fin.isValue, derivation_C, map_zero, sub_zero, one_div]
+      rw [← Nat.cast_two (R := ℤ_[2]), PadicInt.norm_p]
+      norm_num
     have ⟨sol, eq, cond⟩ :=
       multivariable_hensel' (by norm_num : (0 : ℤ) ≤ 2 * 1 ∧ (2 : ℤ) * 1 < 3) hF hJ
     use sol 2, sol 0, sol 1
