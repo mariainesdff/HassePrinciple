@@ -634,62 +634,31 @@ private lemma squares_mod8 {u : ℤ_[2]ˣ} : (toZModPow 3) u.val = (1 : ℤ) ↔
     simp [← Units.val_inj] at this
     aesop
 
-
 private lemma eq_modsq {m : ℤ_[2]ˣ} {n : ℤ} (hn : IsUnit (n : ZMod (2 ^ 3))) :
     ((toZModPow 3) m.val = (n : ℤ) ↔ ∃ s : ℤ_[2]ˣ, m.val = n * s ^ 2) := by
   refine ⟨fun heq ↦ ?_, fun ⟨s, hs⟩ ↦ ?_⟩
   · have n' : IsUnit (n : ℤ_[2]) := by
       rw [PadicInt.isUnit_iff]
-      have hunit : IsUnit (ZMod.castHom (by norm_num) (R := ZMod 2) (n : ZMod (2 ^ 3))) :=
-        IsUnit.map (ZMod.castHom (by norm_num) (R := ZMod 2)) hn
-      have hunit' : IsUnit ((n : ZMod 2)) := by
-        simpa [ZMod.ringHom_map_cast] using hunit
-      have hodd : (n : ZMod 2) = 1 := by
-        generalize (n : ZMod 2) = x at hunit'
-        revert hunit'
-        decide +revert
-      have hnorm : ‖(n : ℤ_[2])‖ ≤ 1 := PadicInt.norm_le_one _
-      have hnot : ¬ ‖(n : ℤ_[2])‖ < 1 := by
-        rw [PadicInt.norm_lt_one_iff_dvd, PadicInt.p_dvd_iff_toZMod_eq_zero]
-        simp [hodd]
-      exact le_antisymm hnorm (not_lt.mp hnot)
+      have hunit : IsUnit ((n : ZMod 2)) := by
+        simpa [ZMod.ringHom_map_cast] using IsUnit.map (ZMod.castHom (by norm_num) (R := ZMod 2)) hn
+      refine le_antisymm (PadicInt.norm_le_one n) (not_lt.mp ?_)
+      rw [PadicInt.norm_lt_one_iff_dvd, PadicInt.p_dvd_iff_toZMod_eq_zero]
+      aesop
     set u := m * (n'.unit)⁻¹
     have hu : (toZModPow 3) u.val = (1 : ℤ) := by
-      have hmap : Units.map (toZModPow 3).toMonoidHom n'.unit = hn.unit := by
-        ext
-        simp [n'.unit_spec, hn.unit_spec]
-      have hmapinv : (toZModPow 3) n'.unit.inv = hn.unit.inv := by
-        rw [show (toZModPow 3) n'.unit.inv =
-            (Units.map (toZModPow 3).toMonoidHom n'.unit).inv by simp [Units.map]]
-        rw [hmap]
-      have hinv : (n'.unit⁻¹).val = n'.unit.inv :=
-        (Units.inv_eq_val_inv (a := n'.unit)).symm
-      simp [u]
-      rw [heq]
-      change n * (toZModPow 3) n'.unit⁻¹.val = 1
-      simp only [hinv, hmapinv]
-      calc
-        n * hn.unit.inv = hn.unit.val * hn.unit.inv := by rw [hn.unit_spec]
-        _ = 1 := by rw [Units.val_inv]
+      have : (toZModPow 3) ↑n'.unit⁻¹ = hn.unit⁻¹.val := by
+        have : Units.map (toZModPow 3).toMonoidHom n'.unit = hn.unit := by ext; simp
+        simp [← this]
+      simp only [Nat.reducePow, Units.val_mul, map_mul, heq, Int.cast_one, u]
+      rw [show n = hn.unit.val by exact hn.unit_spec, this, Units.mul_inv hn.unit]
     rw [squares_mod8] at hu
     obtain ⟨s, hs⟩ := hu
     have hm : m.val = n'.unit.val * u.val := by
-      have hinv : (n'.unit⁻¹).val = n'.unit.inv :=
-        (Units.inv_eq_val_inv (a := n'.unit)).symm
-      calc
-        m.val = n'.unit.val * (m.val * n'.unit.inv) := by
-          calc
-            m.val = m.val * (n'.unit.val * n'.unit.inv) := by
-              rw [Units.val_inv, mul_one]
-            _ = (m.val * n'.unit.val) * n'.unit.inv := by rw [← mul_assoc]
-            _ = (n'.unit.val * m.val) * n'.unit.inv := by
-              rw [mul_comm m.val n'.unit.val]
-            _ = n'.unit.val * (m.val * n'.unit.inv) := by rw [mul_assoc]
-        _ = n'.unit.val * u.val := by
-          unfold u
-          rfl
-    use s
-    rw [hm, n'.unit_spec, ← hs]
+      simp only [IsUnit.unit_spec, Units.val_mul, u]
+      rw [← mul_assoc, mul_comm (n : ℤ_[2]) _, mul_assoc]
+      change ↑m = ↑m * (n'.unit.val * ↑n'.unit⁻¹)
+      aesop
+    exact ⟨s, by rw [hm, n'.unit_spec, ← hs]⟩
   rw [hs]
   norm_num
   rw [show (toZModPow 3) s.val = Units.map (toZModPow 3).toMonoidHom s by rfl]
