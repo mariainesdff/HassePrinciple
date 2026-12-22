@@ -500,7 +500,7 @@ lemma val_helper {v z : ℤ_[p]} (h : 1 ≤ ↑(z - v).valuation) : toZMod z = t
   refine p_dvd_iff_toZMod_eq_zero.mp ?_
   by_cases h1 : z - v = 0
   · simp [h1]
-  · rw [← @norm_lt_one_iff_dvd]
+  · rw [← norm_lt_one_iff_dvd]
     rw [norm_eq_zpow_neg_valuation h1]
     refine (zpow_lt_one_iff_right₀ ?_).mpr ?_
     · exact Nat.one_lt_cast.mpr hp.out.one_lt
@@ -518,8 +518,8 @@ lemma val_helper2 {z : ℤ_[p]} (h : (toZMod z) ≠ 0) : z.valuation = 0 := by
   rw [isUnit_iff] at this
   rw [PadicInt.norm_eq_zpow_neg_valuation hz] at this
   have hp_pos : (0 : ℝ) < p := Nat.cast_pos.mpr hp.out.pos
-  have hp_ne : (p : ℝ) ≠ 1 := Nat.cast_ne_one.mpr hp.out.ne_one
-  rw [zpow_eq_one_iff_right₀ hp_pos.le hp_ne] at this
+  have hp_one : (p : ℝ) ≠ 1 := Nat.cast_ne_one.mpr hp.out.ne_one
+  rw [zpow_eq_one_iff_right₀ hp_pos.le hp_one] at this
   exact Eq.symm ((fun {a b} ↦ Int.negSucc_add_one_eq_neg_ofNat_iff.mp) (id (Eq.symm this)))
 
 include hp2 in
@@ -616,9 +616,7 @@ lemma odd_padic_unitPart_unitPart :
           have : (toZMod (2 : ℤ_[p])) ≠ 0 := by
             intro hc
             rw [← Nat.cast_two, map_natCast, ZMod.natCast_eq_zero_iff] at hc
-            have := Nat.le_of_dvd (by decide) hc
-            have := hp.out.two_le
-            omega
+            exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp hc)
           exact val_helper2 this
         have : (v ii).valuation = 0 := by exact val_helper2 hv_ne
         have : (↑(unitPart (Units.mk0 a ha)) * (2 * v ii)) ≠ 0 := by
@@ -627,8 +625,7 @@ lemma odd_padic_unitPart_unitPart :
           · simp
           · have : (2 : ℤ_[p]) ≠ 0 := by exact Ne.symm (NeZero.ne' 2)
             rw [mul_ne_zero_iff_left this]
-            intro h
-            simp [h] at hv_ne
+            exact (ne_of_apply_ne toZMod (by rwa [map_zero]))
         rcases ii with ii | ii | ii
         · simp only [pderiv, Fin.isValue, map_sub, Derivation.leibniz_pow, Nat.add_one_sub_one,
           pow_one, mkDerivation_X, smul_eq_mul, mul_zero, Derivation.leibniz, nsmul_eq_mul,
