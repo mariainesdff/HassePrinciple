@@ -23,22 +23,22 @@ open Filter Finset Nat Units Function hilbertSym.HasBilinHilbertSym
 section Integer
 
 variable {I : Type*} {a : I → ℤ} (ha : ∀ i, a i ≠ 0) {ereal : I → ℤ}
-  (hereal : ∀ i : I, ereal i = 1 ∨ ereal i = -1) {ep : I → Primes → ℤ}
-  (hep : ∀ i : I, ∀ p : Primes, ep i p = 1 ∨ ep i p = -1)
+  (hereal : ∀ i : I, ereal i = 1 ∨ ereal i = -1) {ep : I → Primes' → ℤ}
+  (hep : ∀ i : I, ∀ p : Primes', ep i p = 1 ∨ ep i p = -1)
   -- hone, hprod, hex are assumed in the hard direction of the existence theorem.
-  (hone : ∀ i : I, ∀ᶠ p : Primes in cofinite, ep i p = 1)
-  (hprod : ∀ i : I, ereal i * (∏ᶠ (p : Primes), ep i p) = 1)
+  (hone : ∀ i : I, ∀ᶠ p : Primes' in cofinite, ep i p = 1)
+  (hprod : ∀ i : I, ereal i * (∏ᶠ (p : Primes'), ep i p) = 1)
   (hex : (∃ xr : ℝ, ∀ i : I, hilbertSym xr (a i) = ereal i) ∧
-    (∀ (p : Primes), ∃ xp : ℚ_[p], ∀ i : I, hilbertSym xp (a i) = ep i p))
+    (∀ (p : Primes'), ∃ xp : ℚ_[p], ∀ i : I, hilbertSym xp (a i) = ep i p))
 
 include ha in
 /-- The necessary conditions in the Existence Theorem are indeed necessary. -/
 private lemma necessary_cond (x : ℚˣ) (h : ∀ i : I, hilbertSym (x : ℝ) (a i) = ereal i ∧
-    (∀ p : Primes, hilbertSym (x : ℚ_[p]) (a i) = ep i p)) :
-    (∀ i : I, ∀ᶠ p : Primes in cofinite, ep i p = 1) ∧
-      (∀ i : I, ereal i * (∏ᶠ p : Primes, ep i p) = 1) ∧
+    (∀ p : Primes', hilbertSym (x : ℚ_[p]) (a i) = ep i p)) :
+    (∀ i : I, ∀ᶠ p : Primes' in cofinite, ep i p = 1) ∧
+      (∀ i : I, ereal i * (∏ᶠ p : Primes', ep i p) = 1) ∧
       (∃ xr : ℝ, ∀ i : I, hilbertSym xr (a i) = ereal i) ∧
-      (∀ (p : Primes), ∃ xp : ℚ_[p], ∀ i : I, hilbertSym xp (a i) = ep i p) :=
+      (∀ (p : Primes'), ∃ xp : ℚ_[p], ∀ i : I, hilbertSym xp (a i) = ep i p) :=
   ⟨fun i ↦ by
     simp only [← h i, eventually_cofinite]
     exact almost_all_one x (mk0 (a i) (by simp [ha])),
@@ -47,26 +47,26 @@ private lemma necessary_cond (x : ℚˣ) (h : ∀ i : I, hilbertSym (x : ℝ) (a
 
 include hep in
 /-- From ep i p = 1 or -1, we deduce that ep i p = -1 iff not ep i p = 1. -/
-private lemma ep_eq_neg_one_iff_not_one {i : I} {p : Primes} : ep i p = -1 ↔ ¬ep i p = 1 :=
+private lemma ep_eq_neg_one_iff_not_one {i : I} {p : Primes'} : ep i p = -1 ↔ ¬ep i p = 1 :=
   ⟨fun h ↦ by simp [h], fun h ↦ (hep i p).resolve_left h⟩
 
 include ha hep hone hprod in
 /-- Using the product formula for the Hilbert symbol and for ep i, if we show that
 hilbertSym x (a i) = ep i p for all but one p, we are done. -/
-lemma all_but_one_places_suffice (q : Primes) (x : ℚˣ)
+lemma all_but_one_places_suffice (q : Primes') (x : ℚˣ)
     (hall_but_q : ∀ i : I, hilbertSym (x : ℝ) (a i) = ereal i ∧
-      (∀ p : Primes, p ≠ q → hilbertSym (x : ℚ_[p]) (a i) = ep i p)) :
+      (∀ p : Primes', p ≠ q → hilbertSym (x : ℚ_[p]) (a i) = ep i p)) :
     ∀ i : I, hilbertSym (x : ℝ) (a i) = ereal i ∧
-      (∀ p : Primes, hilbertSym (x : ℚ_[p]) (a i) = ep i p) := by
+      (∀ p : Primes', hilbertSym (x : ℚ_[p]) (a i) = ep i p) := by
   let afun : I → ℚˣ := fun i ↦ mk0 (a i) (by simp [ha])
   refine fun i ↦ ⟨by simp [hall_but_q], fun p ↦ ?_⟩
   -- The nontrivial case is when p = q.
   by_cases hpq : p = q
-  · have hprod' : ∏ᶠ (p' : Primes) (_ : p' ≠ q), hilbertSym (x : ℚ_[p']) (a i) =
-        ∏ᶠ (p' : Primes) (_ : p' ≠  q), ep i p' := by
+  · have hprod' : ∏ᶠ (p' : Primes') (_ : p' ≠ q), hilbertSym (x : ℚ_[p']) (a i) =
+        ∏ᶠ (p' : Primes') (_ : p' ≠  q), ep i p' := by
       congr! with p' h
       rw [(hall_but_q i).2 p' h]
-    have hprod : ∏ᶠ (p : Primes), hilbertSym (x : ℚ_[p]) (a i) = ∏ᶠ (p : Primes), ep i p := by
+    have hprod : ∏ᶠ (p : Primes'), hilbertSym (x : ℚ_[p]) (a i) = ∏ᶠ (p : Primes'), ep i p := by
       rw [← mul_right_inj' (by grind : ereal i ≠ 0)]
       nth_rw 1 [← (hall_but_q i).1, hprod i]
       exact prod_eq_one x (afun i)
@@ -83,12 +83,12 @@ section Finite
 variable [Finite I]
 
 variable (a) in
-/-- Define S to be the (finite!) set of primes that divide either the numerator or the denominator
+/-- Define S to be the (finite!) set of Primes' that divide either the numerator or the denominator
 of some (a i). N.B. In Serre, S contains also ∞. -/
-noncomputable def S : Finset Primes :=
+noncomputable def S : Finset Primes' :=
   have : Fintype I := by exact Fintype.ofFinite I
-  (univ.biUnion (fun i ↦ (a i).natAbs.primeFactors) ∪ {2}).preimage Subtype.val
-    Subtype.val_injective.injOn
+  (univ.biUnion (fun i ↦ (a i).natAbs.primeFactors) ∪ {2}).preimage ((↑) : Nat.Primes' → ℕ)
+    Primes'.coe_nat_injective.injOn
 
 variable (a) in
 private lemma two_in_S : ⟨2, prime_two⟩ ∈ S a := by
@@ -96,38 +96,37 @@ private lemma two_in_S : ⟨2, prime_two⟩ ∈ S a := by
   exact mem_preimage.mpr (by simp)
 
 include hep hone in
-lemma Tfin : (⋃ i : I, {p : Primes | ep i p = -1}).Finite := by
+lemma Tfin : (⋃ i : I, {p : Primes' | ep i p = -1}).Finite := by
   refine (Set.finite_iUnion fun i ↦ ?_)
-  simp only [eventually_cofinite, ← ep_eq_neg_one_iff_not_one hep, Int.reduceNeg] at hone
-  exact hone i
+  simpa [← ep_eq_neg_one_iff_not_one hep] using hone i
 
-/-- Define T to be the (finite!) set of primes such that at least one of the e_{i,v} is -1. -/
-noncomputable def T : Finset Primes := (Tfin hep hone).toFinset
+/-- Define T to be the (finite!) set of Primes' such that at least one of the e_{i,v} is -1. -/
+noncomputable def T : Finset Primes' := (Tfin hep hone).toFinset
 
-private lemma ep_eq_one_of_not_mem_T {p : Primes} (hpT : p ∉ T hep hone) (i : I) : ep i p = 1 := by
+private lemma ep_eq_one_of_not_mem_T {p : Primes'} (hpT : p ∉ T hep hone) (i : I) : ep i p = 1 := by
   simp only [T, Int.reduceNeg, ep_eq_neg_one_iff_not_one hep, Set.Finite.mem_toFinset,
     Set.mem_iUnion, Set.mem_ofPred_eq, not_exists, Decidable.not_not] at hpT
   exact hpT i
 
-private lemma ep_eq_one_iff_not_mem_T (p : Primes) : p ∉ T hep hone ↔ ∀ i : I, ep i p = 1 :=
+private lemma ep_eq_one_iff_not_mem_T (p : Primes') : p ∉ T hep hone ↔ ∀ i : I, ep i p = 1 :=
   ⟨fun h i ↦ ep_eq_one_of_not_mem_T hep hone h i, fun h ↦ by simp [T]; grind⟩
 
 variable (disjoint_ST : Disjoint (S a) (T hep hone))
 
 include disjoint_ST in
-private lemma ep_eq_one_of_mem_S_disjoint {p : Primes} (hpS : p ∈ S a) (i : I) : ep i p = 1 := by
+private lemma ep_eq_one_of_mem_S_disjoint {p : Primes'} (hpS : p ∈ S a) (i : I) : ep i p = 1 := by
   exact ep_eq_one_of_not_mem_T hep hone (disjoint_left.mp disjoint_ST hpS) i
 
 include ha in
-private lemma is_unit_ai_of_p_notMem_S {p : Primes} (hpS : p ∉ S a) (i : I) :
+private lemma is_unit_ai_of_p_notMem_S {p : Primes'} (hpS : p ∉ S a) (i : I) :
     padicValInt p (a i) = 0 := by
   have : Fintype I := Fintype.ofFinite I
-  have : p.val ∉ univ.biUnion fun i ↦ (a i).natAbs.primeFactors := by
+  have : p.p ∉ univ.biUnion fun i ↦ (a i).natAbs.primeFactors := by
     revert hpS
     contrapose
     simp only [S]
     exact fun h ↦ mem_preimage.mpr (mem_union.mpr (by grind))
-  simp only [mem_biUnion, mem_univ, mem_primeFactors, p.property, ← Int.natCast_dvd, ne_eq,
+  simp only [mem_biUnion, mem_univ, mem_primeFactors, p.prime, ← Int.natCast_dvd, ne_eq,
     Int.natAbs_eq_zero, ha, not_false_eq_true, and_true, true_and, not_exists] at this
   simp [ha, this]
 
@@ -154,12 +153,11 @@ private lemma q_existence : ∃ q : ℕ,
     · rw [disjoint_iff_ne] at disjoint_ST
       specialize disjoint_ST ⟨2, prime_two⟩ (two_in_S a) t ht
       rw [(by omega : 4 = 2 ^ 2), coprime_pow_right_iff (by omega), coprime_two_right]
-      apply Prime.odd_of_ne_two t.property
-      rw [(by rfl : (2 : ℕ) = (⟨2, prime_two⟩ : Primes))]
-      grind [Primes.coe_nat_inj t ⟨2, prime_two⟩]
+      apply Prime.odd_of_ne_two t.prime
+      grind [(by rfl : (2 : ℕ) = (⟨2, prime_two⟩ : Primes')), Primes'.coe_nat_inj t ⟨2, prime_two⟩]
     · rw [coprime_prod_right_iff]
       intro s hs
-      simp [coprime_primes t.property s.property, Primes.coe_nat_inj,
+      simp [coprime_primes t.prime s.prime, Primes'.coe_nat_inj,
         (disjoint_ST.forall_ne_finset hs ht).symm]
   --We can apply Dirichlet's lemma.
   exact (Nat.infinite_setOfPred_prime_and_modEq (a := A) (hilbertSym.M_ne_zero) coprime_AM).nonempty
@@ -188,7 +186,7 @@ private lemma x_pos : 0 < (x hep hone disjoint_ST).val := by
   mul_pos (A_pos hep hone) (q_prime hep hone disjoint_ST).pos]
 
 include disjoint_ST in
-private lemma p_mem_S_not_dvd_x {p : Primes} (hpS : p ∈ S a) (hpq : p ≠ q hep hone disjoint_ST) :
+private lemma p_mem_S_not_dvd_x {p : Primes'} (hpS : p ∈ S a) (hpq : p ≠ q hep hone disjoint_ST) :
     ¬ (p : ℤ_[p]) ∣ (A hep hone) * (q hep hone disjoint_ST) := by
   set A := hilbertSym.A hep hone
   set q := hilbertSym.q hep hone disjoint_ST
@@ -196,14 +194,14 @@ private lemma p_mem_S_not_dvd_x {p : Primes} (hpS : p ∈ S a) (hpq : p ≠ q he
   · simp only [cast_prod, A, Prime.dvd_finsetProd_iff PadicInt.prime_p, not_exists, not_and]
     intro t ht
     rw [← PadicInt.norm_lt_one_iff_dvd, PadicInt.norm_natCast_lt_one_iff,
-      Nat.prime_dvd_prime_iff_eq p.property t.property, Primes.coe_nat_inj]
+      Nat.prime_dvd_prime_iff_eq p.prime t.prime, Primes'.coe_nat_inj]
     exact (disjoint_iff_ne.mp disjoint_ST) p hpS t ht
   · rwa [← PadicInt.norm_lt_one_iff_dvd, PadicInt.norm_natCast_lt_one_iff,
-      Nat.prime_dvd_prime_iff_eq p.property (q_prime hep hone disjoint_ST)]
+      Nat.prime_dvd_prime_iff_eq p.prime (q_prime hep hone disjoint_ST)]
 
 include disjoint_ST in
 private lemma isSquare_x
-    {p : Primes} (hpS : p ∈ S a) (hpq : p ≠ q hep hone disjoint_ST) :
+    {p : Primes'} (hpS : p ∈ S a) (hpq : p ≠ q hep hone disjoint_ST) :
     IsSquare ((A hep hone) * (q hep hone disjoint_ST) : ℤ_[p]) := by
   set A := hilbertSym.A hep hone
   set q := hilbertSym.q hep hone disjoint_ST
@@ -216,17 +214,17 @@ private lemma isSquare_x
       apply ModEq.of_dvd at q_cong
       · rwa [← ZMod.natCast_eq_natCast_iff] at q_cong
       · rw [(by omega : 8 = 4 * 2), mul_dvd_mul_iff_left (by omega)]
-        exact dvd_prod_of_mem Subtype.val (two_in_S a)
+        exact dvd_prod_of_mem _ (two_in_S a)
     simp [q, A, this]
-  · apply PadicInt.isSquare_of_zmod (by simp [Primes.coe_nat_inj p ⟨2, prime_two⟩, hp2]) not_dvd
+  · apply PadicInt.isSquare_of_zmod (by simp [Primes'.coe_nat_inj p ⟨2, prime_two⟩, hp2]) not_dvd
     have : (q : ZMod p) = A := by
       apply ModEq.of_dvd at q_cong
       · rwa [← ZMod.natCast_eq_natCast_iff] at q_cong
-      · exact Nat.dvd_mul_left_of_dvd (dvd_prod_of_mem Subtype.val hpS) 4
+      · exact Nat.dvd_mul_left_of_dvd (dvd_prod_of_mem _ hpS) 4
     simp [q, A, this]
 
 include disjoint_ST in
-private lemma isSquare_x_of_p_mem_S {p : Primes} (hpS : p ∈ S a)
+private lemma isSquare_x_of_p_mem_S {p : Primes'} (hpS : p ∈ S a)
     (hpq : p ≠ q hep hone disjoint_ST) : IsSquare (x hep hone disjoint_ST : ℚ_[p]) := by
   have ⟨b, hb⟩ := (isSquare_iff_exists_mul_self _).mp (isSquare_x hep hone disjoint_ST hpS hpq)
   use b
@@ -235,7 +233,7 @@ private lemma isSquare_x_of_p_mem_S {p : Primes} (hpS : p ∈ S a)
   simp [← PadicInt.algebraMap_apply]
 
 include disjoint_ST in
-private lemma padicValRat_x_eq_one_of_p_mem_T {p : Primes} (pneq : p ≠ q hep hone disjoint_ST)
+private lemma padicValRat_x_eq_one_of_p_mem_T {p : Primes'} (pneq : p ≠ q hep hone disjoint_ST)
     (hpT : p ∈ T hep hone) : padicValRat p (x hep hone disjoint_ST).val = 1 := by
   have q_prime := hilbertSym.q_prime hep hone disjoint_ST
   have : Fact (Nat.Prime (q hep hone disjoint_ST)) := ⟨q_prime⟩
@@ -246,17 +244,17 @@ private lemma padicValRat_x_eq_one_of_p_mem_T {p : Primes} (pneq : p ≠ q hep h
     padicValRat.of_nat]
   simp only [ne_eq, pneq, not_false_eq_true, multiplicity_primes, CharP.cast_eq_zero, add_zero]
   rw [← cast_prod, hTp, prod_union (by simp), prod_singleton, padicValRat.of_nat,
-    Nat.multiplicity_mul ?_ (by simp [p.property.ne_zero]), Prime.multiplicity_self, cast_add,
+    Nat.multiplicity_mul ?_ (by simp [p.prime.ne_zero]), Prime.multiplicity_self, cast_add,
     cast_one, add_eq_right]
   · rw [Int.natCast_eq_zero, multiplicity_eq_zero_iff]
-    apply Or.inr (Or.inr ((prime_iff.mp p.property).not_dvd_finsetProd fun t ↦ ?_))
-    simp [ne_comm, prime_dvd_prime_iff_eq p.property t.property, Primes.coe_nat_inj]
+    apply Or.inr (Or.inr ((prime_iff.mp p.prime).not_dvd_finsetProd fun t ↦ ?_))
+    simp [ne_comm, prime_dvd_prime_iff_eq p.prime t.prime, Primes'.coe_nat_inj]
   · have := A_ne_zero hep hone
     rw [hilbertSym.A, hTp, prod_union sdiff_disjoint, mul_ne_zero_iff] at this
     exact this.1
 
 include disjoint_ST in
-private lemma padicValRat_x_eq_zero_of_p_notMem_T {p : Primes} (pneq : p ≠ q hep hone disjoint_ST)
+private lemma padicValRat_x_eq_zero_of_p_notMem_T {p : Primes'} (pneq : p ≠ q hep hone disjoint_ST)
     (hpT : p ∉ T hep hone) : padicValRat p (x hep hone disjoint_ST).val = 0 := by
   have q_prime := hilbertSym.q_prime hep hone disjoint_ST
   have : Fact (Nat.Prime (q hep hone disjoint_ST)) := ⟨q_prime⟩
@@ -264,16 +262,16 @@ private lemma padicValRat_x_eq_zero_of_p_notMem_T {p : Primes} (pneq : p ≠ q h
   rw [padicValRat.mul (by exact_mod_cast A_ne_zero hep hone) (by simp [q_prime.ne_zero])]
   simp only [← cast_prod, padicValRat.of_nat, ne_eq, pneq, not_false_eq_true, multiplicity_primes,
     CharP.cast_eq_zero, add_zero, Int.natCast_eq_zero, multiplicity_eq_zero_iff]
-  apply Or.inr (Or.inr ((prime_iff.mp p.property).not_dvd_finsetProd ?_))
+  apply Or.inr (Or.inr ((prime_iff.mp p.prime).not_dvd_finsetProd ?_))
   intro t ht
-  rw [prime_dvd_prime_iff_eq p.property t.property, Primes.coe_nat_inj, ← ne_eq]
+  rw [prime_dvd_prime_iff_eq p.prime t.prime, Primes'.coe_nat_inj]
   aesop
 
 include ha hprod hex disjoint_ST in
 /-- We first prove the Existence Theorem when S and T are disjoint. -/
 private lemma existence_disjoint (infty_not_mem_T : ∀ i : I, ereal i = 1) :
     ∃ x : ℚˣ, ∀ i : I, (hilbertSym (x : ℝ) (a i) = ereal i) ∧
-      (∀ p : Primes, hilbertSym (x : ℚ_[p]) (a i) = ep i p) := by
+      (∀ p : Primes', hilbertSym (x : ℚ_[p]) (a i) = ep i p) := by
   let q := hilbertSym.q hep hone disjoint_ST
   have q_prime := hilbertSym.q_prime hep hone disjoint_ST
   have : Fact (Nat.Prime q) := ⟨q_prime⟩
@@ -284,7 +282,7 @@ private lemma existence_disjoint (infty_not_mem_T : ∀ i : I, ereal i = 1) :
   apply all_but_one_places_suffice ha hep hone hprod ⟨q, q_prime⟩ x (fun i ↦ ⟨?_, fun p pneq ↦ ?_⟩)
   · rw [real_eq (by simp) (by simp [ha]), infty_not_mem_T]
     simp [x, x_pos hep hone disjoint_ST]
-  have hpq : p.val ≠ q := by simpa [ne_eq, Primes.coe_nat_inj p ⟨q, q_prime⟩]
+  have hpq : p.p ≠ q := by simpa [ne_eq, Primes'.coe_nat_inj p ⟨q, q_prime⟩]
   by_cases hpS : p ∈ S a
   · --case p ∈ S: LHR = 1 because x is a square, RHS = 1 because p ∉ T.
     have ⟨sqrt_x, hx⟩ := isSquare_x_of_p_mem_S hep hone disjoint_ST hpS hpq
@@ -292,7 +290,7 @@ private lemma existence_disjoint (infty_not_mem_T : ∀ i : I, ereal i = 1) :
     rw [eq_one_of_right_square (by simp [ha])
       (by rw [← pow_ne_zero_iff two_ne_zero, pow_two, ← hx]; simp)]
   · --case p ∉ S: (x, a_i)ₚ = (legendreSym p a_i) ^ val_p(x).
-    have hp2 : p.val ≠ 2 := by grind [Primes.coe_nat_inj p ⟨2, prime_two⟩, two_in_S a]
+    have hp2 : p.p ≠ 2 := by grind [Primes'.coe_nat_inj p ⟨2, prime_two⟩, two_in_S a]
     rw [← Int.cast_inj (α := ℚ), odd_padic_eq hp2 (by simp) (by simp [ha])]
     by_cases hpT : p ∈ T hep hone
       --case p ∈ T: val_p(x) = 1.
@@ -332,14 +330,14 @@ private lemma existence_disjoint (infty_not_mem_T : ∀ i : I, ereal i = 1) :
 
 end Finite
 
-private noncomputable abbrev xp := fun (p : Primes) ↦ (hex.2 p).choose
+private noncomputable abbrev xp := fun (p : Primes') ↦ (hex.2 p).choose
 
-private lemma xp_eq (p : Primes) :
+private lemma xp_eq (p : Primes') :
     ∀ (i : I), hilbertSym (xp hex p) (a i) = ep i p :=
   (hex.2 p).choose_spec
 
 include hep in
-private lemma xp_ne_zero [Nonempty I] (p : Primes) : xp hex p ≠ 0 := by
+private lemma xp_ne_zero [Nonempty I] (p : Primes') : xp hex p ≠ 0 := by
   grind [hilbertSym, hep (Classical.arbitrary I) p]
 
 private noncomputable abbrev xr := hex.1.choose
@@ -354,7 +352,7 @@ private lemma xr_ne_zero [Nonempty I] : xr hex ≠ 0 := by
 open ContinuousMulEquiv Topology
 
 @[simps! apply symm_apply]
-private noncomputable def F (S' : Finset Nat.Primes) :
+private noncomputable def F (S' : Finset Nat.Primes') :
     (ℝ × ((p : S') → ℚ_[p]))ˣ ≃ₜ* ℝˣ × ((p : S') → ℚ_[p]ˣ) where
   __ := (MulEquiv.prodUnits (M := ℝ) (N := (p : S') → ℚ_[p])).trans
     ((MulEquiv.refl ℝˣ).prodCongr MulEquiv.piUnits)
@@ -374,7 +372,7 @@ include hereal hep in
 x' such that x'/xp is a square in ℚ_[p] for all p ∈ S and x'/xr is a square in ℝ. -/
 private lemma square_approx [Nonempty I] :
     ∃ x' : ℚˣ, IsSquare (x' / xr hex) ∧
-      (∀ p : Primes, p ∈ S a → IsSquare (x' / (xp hex p) : ℚ_[p])) := by
+      (∀ p : Primes', p ∈ S a → IsSquare (x' / (xp hex p) : ℚ_[p])) := by
   set xp := xp hex
   have xp_eq := xp_eq hex
   have xp_ne_zero := xp_ne_zero hep hex
@@ -421,23 +419,23 @@ is equal to `e_{i,v}` if and only if
 3) for each place `v`, there is some `x_v ∈ Q_v` with `(x_v,a_i)_v = e_{i,v}`. -/
 theorem exists_rat_with_finite_prescribed_hilbertSym_of_int [Nonempty I] :
     (∃ x : ℚˣ, ∀ i : I, (hilbertSym (x : ℝ) (a i) = ereal i) ∧
-    (∀ p : Primes, hilbertSym (x : ℚ_[p]) (a i) = ep i p)) ↔
-    (∀ i : I, ∀ᶠ p : Primes in cofinite, ep i p = 1) ∧
-      (∀ i : I, ereal i * (∏ᶠ (p : Primes), ep i p) = 1) ∧
+    (∀ p : Primes', hilbertSym (x : ℚ_[p]) (a i) = ep i p)) ↔
+    (∀ i : I, ∀ᶠ p : Primes' in cofinite, ep i p = 1) ∧
+      (∀ i : I, ereal i * (∏ᶠ (p : Primes'), ep i p) = 1) ∧
       (∃ xr : ℝ, ∀ i : I, hilbertSym xr (a i) = ereal i) ∧
-      ((∀ (p : Primes), ∃ xp : ℚ_[p], ∀ i : I, hilbertSym xp (a i) = ep i p)) := by
+      ((∀ (p : Primes'), ∃ xp : ℚ_[p], ∀ i : I, hilbertSym xp (a i) = ep i p)) := by
   refine ⟨fun ⟨x, h⟩ ↦ necessary_cond ha _ h, fun ⟨hone, hprod, hex⟩ ↦ ?_⟩
   by_cases disjoint_ST : Disjoint (S a) (T hep hone) ∧ ∀ i : I, ereal i = 1
   · exact existence_disjoint ha hep hone hprod hex disjoint_ST.1 disjoint_ST.2
   · set xp := xp hex
     set xr := xr hex
     obtain ⟨x', hxreal, hxp⟩ := square_approx hereal hep hex
-    have haaox' (i : I) : ∀ᶠ (p : Primes) in cofinite, hilbertSym (x' : ℚ_[p]) (a i) = 1 :=
+    have haaox' (i : I) : ∀ᶠ (p : Primes') in cofinite, hilbertSym (x' : ℚ_[p]) (a i) = 1 :=
       almost_all_one x' (Units.mk0 (a i) (by simp [ha]))
     have hpeox' (i : I) :
-        hilbertSym (x' : ℝ) (a i) * (∏ᶠ (p : Primes), hilbertSym (x' : ℚ_[p]) (a i)) = 1 :=
+        hilbertSym (x' : ℝ) (a i) * (∏ᶠ (p : Primes'), hilbertSym (x' : ℚ_[p]) (a i)) = 1 :=
       prod_eq_one x' (Units.mk0 (a i) (by simp [ha]))
-    have agree_on_S (i : I) (p : Primes) (hpS : p ∈ (S a)) :
+    have agree_on_S (i : I) (p : Primes') (hpS : p ∈ (S a)) :
         hilbertSym (x' : ℚ_[p]) (a i) = ep i p := by
       have : hilbertSym (x' : ℚ_[p]) (a i) = hilbertSym (xp p) (a i) := by
         obtain ⟨c, hc⟩ : ∃ c, x' = xp p * c ^ 2 := by
@@ -455,20 +453,20 @@ theorem exists_rat_with_finite_prescribed_hilbertSym_of_int [Nonempty I] :
         rw [hc, mul_left_square_eq (by aesop)]
       rw [this, xr_eq]
     set etar : I → ℤ := fun i ↦ (ereal i) * hilbertSym (x' : ℝ) (a i)
-    set etap : I → Primes → ℤ := fun i p ↦ (ep i p) * hilbertSym (x' : ℚ_[p]) (a i)
-    have hetap1 (i : I) (p : Primes) : etap i p = 1 ∨ etap i p = -1 := by
+    set etap : I → Primes' → ℤ := fun i p ↦ (ep i p) * hilbertSym (x' : ℚ_[p]) (a i)
+    have hetap1 (i : I) (p : Primes') : etap i p = 1 ∨ etap i p = -1 := by
       grind [eq_one_or_neg_one_of_ne_zero (by simp : (x'.val : ℚ_[p]) ≠ 0)
         (by simp [ha] : ((a i) : ℚ_[p]) ≠ 0)]
-    have heta1 (i : I) : ∀ᶠ p : Primes in cofinite, etap i p = 1 :=
+    have heta1 (i : I) : ∀ᶠ p : Primes' in cofinite, etap i p = 1 :=
       (Set.finite_union.mpr ⟨haaox' i, hone i⟩).subset (fun p ↦ by grind)
-    have heta2 (i : I) : etar i * (∏ᶠ (p : Primes), etap i p) = 1 := by
+    have heta2 (i : I) : etar i * (∏ᶠ (p : Primes'), etap i p) = 1 := by
       simp only [etap, etar, finprod_mul_distrib (hone i) (haaox' i)]
       calc _
-      _ = (ereal i * (∏ᶠ (p : Primes), ep i p)) * (hilbertSym (x' : ℝ) (a i) *
-        (∏ᶠ (p : Primes), hilbertSym (x' : ℚ_[p]) (a i))) := by ring
+      _ = (ereal i * (∏ᶠ (p : Primes'), ep i p)) * (hilbertSym (x' : ℝ) (a i) *
+        (∏ᶠ (p : Primes'), hilbertSym (x' : ℚ_[p]) (a i))) := by ring
       _ = 1 := by simp [hprod i, hpeox' i]
     have heta3 : (∃ xr : ℝ, ∀ i : I, hilbertSym xr (a i) = etar i) ∧
-        (∀ (p : Primes), ∃ xp : ℚ_[p], ∀ i : I, hilbertSym xp (a i) = etap i p) :=
+        (∀ (p : Primes'), ∃ xp : ℚ_[p], ∀ i : I, hilbertSym xp (a i) = etap i p) :=
       ⟨⟨x' * hex.1.choose, (by grind [mul_left_eq])⟩,
         fun p ↦ ⟨x' * xp p, fun i ↦ (by simp [xp, mul_left_eq, xp_eq, etap]; ring)⟩⟩
     have etadisj : Disjoint (S a) (T hetap1 heta1) := by
@@ -483,28 +481,28 @@ theorem exists_rat_with_finite_prescribed_hilbertSym_of_int [Nonempty I] :
 end Integer
 
 theorem exists_rat_with_finite_prescribed_hilbertSym
-    {I : Type*} [Finite I] [Nonempty I] (a : I → ℚˣ) {ereal : I → ℤ} {ep : I → Primes → ℤ}
+    {I : Type*} [Finite I] [Nonempty I] (a : I → ℚˣ) {ereal : I → ℤ} {ep : I → Primes' → ℤ}
     (hereal : ∀ i : I, ereal i = 1 ∨ ereal i = -1)
-    (hep : ∀ i : I, ∀ p : Primes, ep i p = 1 ∨ ep i p = -1) :
+    (hep : ∀ i : I, ∀ p : Primes', ep i p = 1 ∨ ep i p = -1) :
     (∃ x : ℚˣ, ∀ i : I, hilbertSym (x : ℝ) (a i) = ereal i ∧
-      (∀ p : Primes, hilbertSym (x : ℚ_[p]) (a i) = ep i p)) ↔
-      (∀ i : I, ∀ᶠ p : Primes in cofinite, ep i p = 1) ∧
-      (∀ i : I, ereal i * (∏ᶠ (p : Primes), ep i p) = 1) ∧
+      (∀ p : Primes', hilbertSym (x : ℚ_[p]) (a i) = ep i p)) ↔
+      (∀ i : I, ∀ᶠ p : Primes' in cofinite, ep i p = 1) ∧
+      (∀ i : I, ereal i * (∏ᶠ (p : Primes'), ep i p) = 1) ∧
       ((∃ xr : ℝ, ∀ i : I, hilbertSym xr (a i) = ereal i) ∧
-      (∀ (p : Primes), ∃ xp : ℚ_[p], ∀ i : I, hilbertSym xp (a i) = ep i p)) := by
+      (∀ (p : Primes'), ∃ xp : ℚ_[p], ∀ i : I, hilbertSym xp (a i) = ep i p)) := by
   simp_rw [← num_mul_den_right]
   exact exists_rat_with_finite_prescribed_hilbertSym_of_int
     (a := fun i ↦ ((a i).val.num * (a i).val.den : ℤ)) (fun _ ↦ by aesop) hereal hep
 
-theorem exists_rat_with_two_prescribed_hilbertSym (a b : ℚˣ) {er er' : ℤ} {ep ep' : Primes → ℤ}
+theorem exists_rat_with_two_prescribed_hilbertSym (a b : ℚˣ) {er er' : ℤ} {ep ep' : Primes' → ℤ}
     (her : er = 1 ∨ er = -1) (her' : er' = 1 ∨ er' = -1)
-    (hep : ∀ p : Primes, ep p = 1 ∨ ep p = -1) (hep' : ∀ p : Primes, ep' p = 1 ∨ ep' p = -1) :
+    (hep : ∀ p : Primes', ep p = 1 ∨ ep p = -1) (hep' : ∀ p : Primes', ep' p = 1 ∨ ep' p = -1) :
     (∃ x : ℚˣ, hilbertSym (x : ℝ) a = er ∧ hilbertSym (x : ℝ) b = er' ∧
-      (∀ p : Primes, hilbertSym (x : ℚ_[p]) a = ep p ∧ hilbertSym (x : ℚ_[p]) b = ep' p)) ↔
-      ((∀ᶠ (p : Primes) in cofinite, ep p = 1) ∧ (∀ᶠ (p : Primes) in cofinite, ep' p = 1)) ∧
-      ((er * (∏ᶠ (p : Primes), ep p) = 1) ∧ (er' * (∏ᶠ (p : Primes), ep' p) = 1)) ∧
+      (∀ p : Primes', hilbertSym (x : ℚ_[p]) a = ep p ∧ hilbertSym (x : ℚ_[p]) b = ep' p)) ↔
+      ((∀ᶠ (p : Primes') in cofinite, ep p = 1) ∧ (∀ᶠ (p : Primes') in cofinite, ep' p = 1)) ∧
+      ((er * (∏ᶠ (p : Primes'), ep p) = 1) ∧ (er' * (∏ᶠ (p : Primes'), ep' p) = 1)) ∧
       (∃ xr : ℝ, hilbertSym xr a = er ∧ hilbertSym xr b = er') ∧
-      (∀ (p : Primes), ∃ xp : ℚ_[p], hilbertSym xp a = ep p ∧ hilbertSym xp b = ep' p) := by
+      (∀ (p : Primes'), ∃ xp : ℚ_[p], hilbertSym xp a = ep p ∧ hilbertSym xp b = ep' p) := by
   convert exists_rat_with_finite_prescribed_hilbertSym (I := Fin 2) (a := ![a, b])
     (ep := ![ep, ep']) (ereal := ![er, er']) (by simp [her, her']) (by simp [hep, hep']) <;>
   aesop
