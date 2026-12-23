@@ -98,8 +98,7 @@ private lemma two_in_S : ⟨2, prime_two⟩ ∈ S a := by
 include hep hone in
 lemma Tfin : (⋃ i : I, {p : Primes' | ep i p = -1}).Finite := by
   refine (Set.finite_iUnion fun i ↦ ?_)
-  simp only [eventually_cofinite, ← ep_eq_neg_one_iff_not_one hep, Int.reduceNeg] at hone
-  exact hone i
+  simpa [← ep_eq_neg_one_iff_not_one hep] using hone i
 
 /-- Define T to be the (finite!) set of Primes' such that at least one of the e_{i,v} is -1. -/
 noncomputable def T : Finset Primes' := (Tfin hep hone).toFinset
@@ -155,8 +154,7 @@ private lemma q_existence : ∃ q : ℕ,
       specialize disjoint_ST ⟨2, prime_two⟩ (two_in_S a) t ht
       rw [(by omega : 4 = 2 ^ 2), coprime_pow_right_iff (by omega), coprime_two_right]
       apply Prime.odd_of_ne_two t.prime
-      rw [(by rfl : (2 : ℕ) = (⟨2, prime_two⟩ : Primes'))]
-      grind [Primes'.coe_nat_inj t ⟨2, prime_two⟩]
+      grind [(by rfl : (2 : ℕ) = (⟨2, prime_two⟩ : Primes')), Primes'.coe_nat_inj t ⟨2, prime_two⟩]
     · rw [coprime_prod_right_iff]
       intro s hs
       simp [coprime_primes t.prime s.prime, Primes'.coe_nat_inj,
@@ -266,7 +264,7 @@ private lemma padicValRat_x_eq_zero_of_p_notMem_T {p : Primes'} (pneq : p ≠ q 
     CharP.cast_eq_zero, add_zero, Int.natCast_eq_zero, multiplicity_eq_zero_iff]
   apply Or.inr (Or.inr ((prime_iff.mp p.prime).not_dvd_finsetProd ?_))
   intro t ht
-  rw [prime_dvd_prime_iff_eq p.prime t.prime, Primes'.coe_nat_inj, ← ne_eq]
+  rw [prime_dvd_prime_iff_eq p.prime t.prime, Primes'.coe_nat_inj]
   aesop
 
 include ha hprod hex disjoint_ST in
