@@ -700,25 +700,25 @@ lemma odd_padic_lift_soln_Qp_Zp (h : ∃ z x y : ℚ_[p], (z, x, y) ≠ (0, 0, 0
   ↑↑(unitPart (Units.mk0 b hb)) * y ^ 2 = 0) : (∃ r s : ℤ_[p]ˣ, ∃ t : ℤ_[p], (r : ℤ_[p]) ^ 2 -
   (p : ℤ_[p]) * t ^ 2 - ↑↑(unitPart (Units.mk0 b hb)) * (s : ℤ_[p]) ^ 2  = (0 : ℤ_[p])) := by sorry
 
---Note: Something weird is going on with hp2 here! It doesn't see the hypothesis ```hp2```.
+--Note: Something weird is going on with hp2 here! It doesn't see the hypothesis ```hp2``` that is
+--outside of the lemma.
 /-- Main theorem for odd p, case v(a)=1, v(b)=0. -/
-lemma odd_padic_unitPart_mul_p_unitPart :
+lemma odd_padic_unitPart_mul_p_unitPart (hp2 : p ≠ 2) :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[p]) * p) ((unitPart (Units.mk0 b hb))) =
       (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) := by
-  have hp₂ : p ≠ 2 := by sorry
   have : hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[p]) * p) ((unitPart (Units.mk0 b hb))) =
       hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[p])) ((unitPart (Units.mk0 b hb))) *
       hilbertSym (p : ℚ_[p]) (unitPart (Units.mk0 b hb) : ℚ_[p]) := by
     refine left_mul_eq_of_eq_one ?_
-    refine odd_padic_unitPart_unitPart hp₂ ha hb
+    refine odd_padic_unitPart_unitPart hp2 ha hb
   rw [this]
-  rw [odd_padic_unitPart_unitPart hp₂ ha hb]
+  rw [odd_padic_unitPart_unitPart hp2 ha hb]
   rw [Int.one_mul]
   by_cases h₉ : legendreSym ((unitPart (Units.mk0 b hb)) : ℤ_[p]) = 1
   · have h1 : IsSquare ((unitPart (Units.mk0 b hb)) : ℤ_[p]ˣ) := by
       have : IsSquare ((unitPart (Units.mk0 b hb)) : ℤ_[p]) := by
         rw [IsLocalRing.legendreSym.eq_one_iff] at h₉
-        · refine isSquare_of_zmod_residue hp₂ ?_ h₉
+        · refine isSquare_of_zmod_residue hp2 ?_ h₉
           refine Irreducible.not_dvd_unit (unitPart (Units.mk0 b hb)) ?_
           exact irreducible_p
         · exact Units.isUnit (unitPart (Units.mk0 b hb))
@@ -796,7 +796,7 @@ lemma odd_padic_unitPart_mul_p_unitPart :
               rw [this]
               exact IsSquare.sq r
             have : IsSquare ((↑(unitPart (Units.mk0 b hb)) : ℤ_[p])) := by
-              refine isSquare_of_zmod hp₂ ?_ h88
+              refine isSquare_of_zmod hp2 ?_ h88
               refine Irreducible.not_dvd_unit (unitPart (Units.mk0 b hb)) ?_
               exact irreducible_p
             exact Units.isSquare_coe_iff.mp this
