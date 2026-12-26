@@ -688,12 +688,19 @@ lemma odd_padic_unitPart_unitPart :
   exact ⟨z, hz_ne, hz_ev⟩
 
 --Note: this is very similiar to ```isSquare_of_zmod``` in the Lemmas file but I need the hypothesis
---to be ```IsSquare ((residue ℤ_[p]) m)``` instead of ```IsSquare m.toZMod```.
+--to be ```IsSquare ((residue ℤ_[p]) m)``` instead of ```IsSquare m.toZMod```. I think this is the
+--version of the lemma that we want since it matches the generalized definition of the Legendre
+--symbol that we added to Mathlib.
 private lemma isSquare_of_zmod_residue {p : ℕ} [Fact (Nat.Prime p)] (hp : p ≠ 2)
     {m : ℤ_[p]} (hm : ¬ (p : ℤ_[p]) ∣ m) (hmod : IsSquare ((residue ℤ_[p]) m)) : IsSquare m :=
     by sorry
 
---Note: Something weird is going on with hp2 here!
+--Note: This is Lemma 2.1.8 in the blueprint. I don't see it anyone in the project.
+lemma odd_padic_lift_soln_Qp_Zp (h : ∃ z x y : ℚ_[p], (z, x, y) ≠ (0, 0, 0) ∧ z ^ 2 - ↑p * x ^ 2 -
+  ↑↑(unitPart (Units.mk0 b hb)) * y ^ 2 = 0) : (∃ r s : ℤ_[p]ˣ, ∃ t : ℤ_[p], (r : ℤ_[p]) ^ 2 -
+  (p : ℤ_[p]) * t ^ 2 - ↑↑(unitPart (Units.mk0 b hb)) * (s : ℤ_[p]) ^ 2  = (0 : ℤ_[p])) := by sorry
+
+--Note: Something weird is going on with hp2 here! It doesn't see the hypothesis ```hp2```.
 /-- Main theorem for odd p, case v(a)=1, v(b)=0. -/
 lemma odd_padic_unitPart_mul_p_unitPart :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[p]) * p) ((unitPart (Units.mk0 b hb))) =
@@ -748,9 +755,52 @@ lemma odd_padic_unitPart_mul_p_unitPart :
         · exact Units.isUnit (unitPart (Units.mk0 b hb))
         · refine IsSquare.map (residue ℤ_[p]) ?_
           refine Units.isSquare_coe_iff.mpr ?_
-          rw [isSquare_iff_exists_sq]
-          --obtain from hilbert symbol = 1 and rearrange
-          sorry
+          rw [eq_one_iff_exists_solution ?_ (by simp)] at h8
+          · have h9 : ∃ z x y : ℤ_[p], IsUnit y ∧ z ^ 2 - ↑p * x ^ 2 - ↑↑(unitPart (Units.mk0 b hb))
+              * y ^ 2 = 0 := by
+              have :  (∃ r s : ℤ_[p]ˣ, ∃ t : ℤ_[p], (r : ℤ_[p]) ^ 2 - (p : ℤ_[p]) * t ^ 2
+                - ↑↑(unitPart (Units.mk0 b hb)) * (s : ℤ_[p]) ^ 2  = (0 : ℤ_[p])) := by
+                refine odd_padic_lift_soln_Qp_Zp hb h8
+              obtain ⟨r, s, t, hr⟩ := this
+              set z := (r : ℤ_[p])
+              set x := t
+              set y := (s : ℤ_[p])
+              have : IsUnit (y : ℤ_[p]) := by exact Units.isUnit s
+              exact ⟨z, x, y, this, hr⟩
+            obtain ⟨z, x, y, hy_unit, hz_eq⟩ := h9
+            have : ∃ w u v : ℤ_[p], (IsUnit v) ∧ (toZMod w) ^ 2 -
+              toZMod (↑↑(unitPart (Units.mk0 b hb))) * (toZMod v) ^ 2 = 0 := by
+              have h_mod := congr_arg toZMod hz_eq
+              simp only [map_sub, map_mul, map_pow, map_zero, map_natCast, CharP.cast_eq_zero,
+                zero_mul, sub_zero] at h_mod
+              have hy_unit : IsUnit y := by
+                exact (IsUnit.mem_submonoid_iff y).mp hy_unit
+              exact ⟨z, x, y, hy_unit, h_mod⟩
+            obtain ⟨z, x, y, hy_unit, hthis⟩ := this
+            have : toZMod (↑↑(unitPart (Units.mk0 b hb))) =
+              ((toZMod z) * (toZMod (y))⁻¹) ^ 2 := by
+              refine (ZMod.inv_mul_eq_one_of_isUnit ?_ ((toZMod z * (toZMod y)⁻¹) ^ 2)).mp ?_
+              · refine RingHom.isUnit_map toZMod ?_
+                exact Units.isUnit (unitPart (Units.mk0 b hb))
+              · have hy : toZMod y ≠ 0 := by
+                  have : IsUnit y := by
+                    exact (IsUnit.mem_submonoid_iff y).mp hy_unit
+                  exact (this.map PadicInt.toZMod).ne_zero
+                rw [sub_eq_zero] at hthis
+                refine (ZMod.inv_mul_eq_one_of_isUnit ?_ ((toZMod z * (toZMod y)⁻¹) ^ 2)).mpr ?_
+                · refine RingHom.isUnit_map toZMod ?_
+                  exact Units.isUnit (unitPart (Units.mk0 b hb))
+                · grind
+            set r :=  (toZMod z) * (toZMod (y))⁻¹
+            have h88 : IsSquare (↑(unitPart (Units.mk0 b hb)) : ℤ_[p]).toZMod := by
+              rw [this]
+              exact IsSquare.sq r
+            have : IsSquare ((↑(unitPart (Units.mk0 b hb)) : ℤ_[p])) := by
+              refine isSquare_of_zmod hp₂ ?_ h88
+              refine Irreducible.not_dvd_unit (unitPart (Units.mk0 b hb)) ?_
+              exact irreducible_p
+            exact Units.isSquare_coe_iff.mp this
+          · exact Nat.cast_ne_zero.mpr fun a ↦ h₃ (congrArg Nat.cast a)
       refine (Int.isUnit_ne_iff_eq_neg ?_ ?_).mpr this
       · exact Associates.mk_eq_one.mp (congrArg Associates.mk this)
       · exact isUnit_neg_one
