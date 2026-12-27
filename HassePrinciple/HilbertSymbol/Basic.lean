@@ -709,9 +709,7 @@ lemma odd_padic_unitPart_mul_p_unitPart (hp2 : p ≠ 2) :
       hilbertSym (p : ℚ_[p]) (unitPart (Units.mk0 b hb) : ℚ_[p]) := by
     refine left_mul_eq_of_eq_one ?_
     refine odd_padic_unitPart_unitPart hp2 ha hb
-  rw [this]
-  rw [odd_padic_unitPart_unitPart hp2 ha hb]
-  rw [Int.one_mul]
+  rw [this, odd_padic_unitPart_unitPart hp2 ha hb, Int.one_mul]
   by_cases h₁ : legendreSym ((unitPart (Units.mk0 b hb)) : ℤ_[p]) = 1
   · have h_sq : IsSquare ((unitPart (Units.mk0 b hb)) : ℤ_[p]ˣ) := by
       have : IsSquare ((unitPart (Units.mk0 b hb)) : ℤ_[p]) := by
@@ -748,8 +746,8 @@ lemma odd_padic_unitPart_mul_p_unitPart (hp2 : p ≠ 2) :
         · refine IsSquare.map (residue ℤ_[p]) ?_
           refine Units.isSquare_coe_iff.mpr ?_
           rw [eq_one_iff_exists_solution ?_ (by simp)] at h₂
-          · have this : ∃ z x y : ℤ_[p], IsUnit y ∧ z ^ 2 - ↑p * x ^ 2 - ↑↑(unitPart (Units.mk0 b hb))
-              * y ^ 2 = 0 := by
+          · have this : ∃ z x y : ℤ_[p], IsUnit y ∧ z ^ 2 - ↑p * x ^ 2
+              - ↑↑(unitPart (Units.mk0 b hb)) * y ^ 2 = 0 := by
               obtain ⟨z, x, y, h₂_ne, h₂_sol⟩ := h₂
               have : x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0 := by grind only
               have : (∃ r s : ℤ_[p]ˣ, ∃ t : ℤ_[p], (r : ℤ_[p]) ^ 2 - (p : ℤ_[p]) * t ^ 2
@@ -877,8 +875,7 @@ lemma odd_padic_unitPart_mul_p_unitPart_mul_p :
   have : (-((unitPart (Units.mk0 a ha) : ℚ_[p]) * (p : ℚ_[p]) * ((unitPart (Units.mk0 b hb) : ℚ_[p])
     * (p : ℚ_[p])))) = ((-((unitPart (Units.mk0 a ha) : ℚ_[p]))
     * (unitPart (Units.mk0 b hb)) * (p : ℚ_[p]) ^ 2)) := by grind
-  rw [this]
-  rw [mul_right_square_eq]
+  rw [this, mul_right_square_eq]
   · simp only [neg_mul]
     have h₂: ((unitPart (Units.mk0 a ha) : ℚ_[p])) * (unitPart (Units.mk0 b hb)) =
     ↑↑(unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) := by
@@ -897,8 +894,7 @@ lemma odd_padic_unitPart_mul_p_unitPart_mul_p :
         rw [h1, zero_add]
       simp only [unitPart, PadicInt.mkUnits_eq, Units.val_mk0, hval]
       ring
-    rw [h₃]
-    rw [odd_padic_unitPart_mul_p_unitPart ha]
+    rw [h₃, odd_padic_unitPart_mul_p_unitPart ha]
     · rw [h₁]
       have : -((unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) : ℤ_[p]) =
         ↑(unitPart (Units.mk0 (-(a * b)) (neg_ne_zero.mpr (mul_ne_zero ha hb)))) := by
