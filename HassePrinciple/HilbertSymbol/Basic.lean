@@ -792,7 +792,7 @@ private lemma epsilon_helper :
       ZMod.exists_sq_eq_neg_one_iff.not, not_ne_iff] at h₁
     refine (Int.negOnePow_eq_neg_one_iff (epsilon (p2 hp2))).mpr ?_
     simp only [epsilon, Nat.reducePow, RingHom.toMonoidHom_eq_coe]
-    have : Units.map (PadicInt.toZModPow 2).toMonoidHom hp_unit.unit = (3 : ZMod 4) := by
+    have : Units.map (toZModPow 2).toMonoidHom hp_unit.unit = (3 : ZMod 4) := by
       simp only [Nat.reducePow, RingHom.toMonoidHom_eq_coe, Units.coe_map, IsUnit.unit_spec,
         MonoidHom.coe_ofClass, map_natCast]
       change (p : ZMod 4) = ((3 : ℕ) : ZMod 4)
@@ -816,7 +816,7 @@ lemma odd_padic_unitPart_mul_p_unitPart_mul_p :
       mul_right_square_eq (by simp [Ne.symm (NeZero.ne' p)])]
   have h₂: ((unitPart (Units.mk0 a ha) : ℚ_[p])) * (unitPart (Units.mk0 b hb)) =
   ↑↑(unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) := by
-    simp only [unitPart, PadicInt.mkUnits_eq, Units.val_mk0]
+    simp only [unitPart, mkUnits_eq, Units.val_mk0]
     rw [valuation_mul ha hb, neg_add, zpow_add₀ (Nat.cast_ne_zero.mpr (hp.out).ne_zero)]
     ring
   have h₃ : -((unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) : ℚ_[p]) =
