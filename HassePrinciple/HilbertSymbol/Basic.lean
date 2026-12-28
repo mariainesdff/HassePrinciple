@@ -809,52 +809,41 @@ lemma odd_padic_unitPart_mul_p_unitPart_mul_p :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[p]) * p) ((unitPart (Units.mk0 b hb)) * p) =
       Int.negOnePow (epsilon (p2 hp2)) * (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) *
       (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) := by
-  have h₁ : (Int.negOnePow (epsilon (p2 hp2))) = (legendreSym (-1 : ℤ_[p]) : ℤ) := by
-    exact epsilon_helper hp2
-  rw [← right_neg_mul]
-  have : (-((unitPart (Units.mk0 a ha) : ℚ_[p]) * (p : ℚ_[p]) * ((unitPart (Units.mk0 b hb) : ℚ_[p])
-    * (p : ℚ_[p])))) = ((-((unitPart (Units.mk0 a ha) : ℚ_[p]))
-    * (unitPart (Units.mk0 b hb)) * (p : ℚ_[p]) ^ 2)) := by grind
-  rw [this, mul_right_square_eq]
-  · simp only [neg_mul]
-    have h₂: ((unitPart (Units.mk0 a ha) : ℚ_[p])) * (unitPart (Units.mk0 b hb)) =
-    ↑↑(unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) := by
-      simp only [unitPart, PadicInt.mkUnits_eq, Units.val_mk0]
-      rw [valuation_mul ha hb, neg_add, zpow_add₀ (Nat.cast_ne_zero.mpr (hp.out).ne_zero)]
-      ring
-    rw [h₂]
-    have h₃ : -((unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) : ℚ_[p]) =
-      ↑↑(unitPart (Units.mk0 (-(a * b)) (neg_ne_zero.mpr (mul_ne_zero ha hb)))) := by
-      have hval : (-(a * b)).valuation = (a * b).valuation := by
-        rw [← neg_one_mul, valuation_mul (by norm_num) (mul_ne_zero ha hb)]
-        have h1 : (-1 : ℚ_[p]).valuation = 0 := by
-          have : ((-1 : ℚ_[p]) ^ 2).valuation = (1 : ℚ_[p]).valuation := by norm_num
-          rw [Padic.valuation_pow, Padic.valuation_one] at this
-          exact two_nsmul_eq_zero.mp this
-        rw [h1, zero_add]
-      simp only [unitPart, mkUnits_eq, Units.val_mk0, hval]
-      ring
-    rw [h₃, odd_padic_unitPart_mul_p_unitPart hp2]
-    · rw [h₁]
-      have : -((unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) : ℤ_[p]) =
-        ↑(unitPart (Units.mk0 (-(a * b)) (neg_ne_zero.mpr (mul_ne_zero ha hb)))) := by
-        ext
-        rw [PadicInt.coe_neg]
-        exact h₃
-      rw [← this]
-      have : ((unitPart (Units.mk0 a ha) : ℤ_[p])) * (unitPart (Units.mk0 b hb)) =
-        ↑(unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) := by
-        dsimp [unitPart, mkUnits]
-        ring_nf
-        exact PadicInt.ext_iff.mpr h₂
-      rw [← this]
-      have : -((unitPart (Units.mk0 a ha) : ℤ_[p]) * (unitPart (Units.mk0 b hb))) =
-        ((-1 : ℤ_[p]) * (unitPart (Units.mk0 a ha) : ℤ_[p]) * (unitPart (Units.mk0 b hb))) :=
-        by grind only
-      rw [this]
-      simp only [map_mul]
-  · rw [Nat.cast_ne_zero]
-    exact Ne.symm (NeZero.ne' p)
+  have h₁ := epsilon_helper hp2
+  rw [← right_neg_mul,
+    show -((unitPart (Units.mk0 a ha) : ℚ_[p]) * p * ((unitPart (Units.mk0 b hb)) * p)) =
+      (-((unitPart (Units.mk0 a ha))) * (unitPart (Units.mk0 b hb)) * p ^ 2) by grind,
+      mul_right_square_eq (by simp [Ne.symm (NeZero.ne' p)])]
+  have h₂: ((unitPart (Units.mk0 a ha) : ℚ_[p])) * (unitPart (Units.mk0 b hb)) =
+  ↑↑(unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) := by
+    simp only [unitPart, PadicInt.mkUnits_eq, Units.val_mk0]
+    rw [valuation_mul ha hb, neg_add, zpow_add₀ (Nat.cast_ne_zero.mpr (hp.out).ne_zero)]
+    ring
+  have h₃ : -((unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) : ℚ_[p]) =
+    ↑↑(unitPart (Units.mk0 (-(a * b)) (neg_ne_zero.mpr (mul_ne_zero ha hb)))) := by
+    have hval : (-(a * b)).valuation = (a * b).valuation := by
+      have h1 : (-1 : ℚ_[p]).valuation = 0 := by
+        have : ((-1 : ℚ_[p]) ^ 2).valuation = (1 : ℚ_[p]).valuation := by norm_num
+        rw [Padic.valuation_pow, Padic.valuation_one] at this
+        exact two_nsmul_eq_zero.mp this
+      rw [← neg_one_mul, valuation_mul (by norm_num) (mul_ne_zero ha hb), h1, zero_add]
+    simp only [unitPart, mkUnits_eq, Units.val_mk0, hval]
+    ring
+  rw [neg_mul, h₂, h₃, odd_padic_unitPart_mul_p_unitPart hp2 ha]
+  · have : -((unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) : ℤ_[p]) =
+      ↑(unitPart (Units.mk0 (-(a * b)) (neg_ne_zero.mpr (mul_ne_zero ha hb)))) := by
+      ext
+      rw [PadicInt.coe_neg]
+      exact h₃
+    have : ((unitPart (Units.mk0 a ha) : ℤ_[p])) * (unitPart (Units.mk0 b hb)) =
+      ↑(unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) := by
+      dsimp [unitPart, mkUnits]
+      ring_nf
+      exact PadicInt.ext_iff.mpr h₂
+    have : -((unitPart (Units.mk0 a ha) : ℤ_[p]) * (unitPart (Units.mk0 b hb))) =
+        ((-1 : ℤ_[p]) * (unitPart (Units.mk0 a ha) : ℤ_[p]) * (unitPart (Units.mk0 b hb))) := by
+      grind only
+    grind
 
 /-- If p is an odd prime and a, b are nonzero in ℚ_[p], then the Hilbert symbol (a, b)ₚ equals
 (-1) ^ v(a) * v(b) * ε(p)  times the product of the Legendre symbol of the unit part of a to v(b)
