@@ -761,7 +761,7 @@ lemma odd_padic_unitPart_mul_p_unitPart :
 
 private lemma epsilon_helper :
     (Int.negOnePow (epsilon (p2 hp2))) = (legendreSym (-1 : ℤ_[p]) : ℤ) := by
-  have hp_unit: IsUnit (p : ℤ_[2]) := by
+  have hp_unit : IsUnit (p : ℤ_[2]) := by
     rw [isUnit_iff, PadicInt.norm_natCast_eq_one_iff]
     exact Nat.coprime_two_left.mpr (hp.out.odd_of_ne_two hp2)
   have h_eq : hp_unit.unit = p2 hp2 := by
