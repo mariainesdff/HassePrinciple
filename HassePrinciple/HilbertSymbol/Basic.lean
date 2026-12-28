@@ -699,8 +699,6 @@ private lemma isSquare_of_zmod_residue {m : ℤ_[p]} (hm : ¬ (p : ℤ_[p]) ∣ 
   simp only [map_mul] at hn'
   exact isSquare_of_zmod hp2 hm ⟨residueField (p := p) n, hn'⟩
 
---Note: Something weird is going on with hp2 here! It doesn't see the hypothesis ```hp2``` that is
---outside of the lemma.
 include hp2 in
 /-- Main theorem for odd p when ```a``` has p-adic valuation 1 and ```b``` is a p-adic unit. -/
 lemma odd_padic_unitPart_mul_p_unitPart :
@@ -764,7 +762,7 @@ lemma odd_padic_unitPart_mul_p_unitPart :
 private lemma epsilon_helper :
     (Int.negOnePow (epsilon (p2 hp2))) = (legendreSym (-1 : ℤ_[p]) : ℤ) := by
   have hp_unit: IsUnit (p : ℤ_[2]) := by
-    rw [PadicInt.isUnit_iff, PadicInt.norm_natCast_eq_one_iff]
+    rw [isUnit_iff, PadicInt.norm_natCast_eq_one_iff]
     exact Nat.coprime_two_left.mpr (hp.out.odd_of_ne_two hp2)
   have h_eq : hp_unit.unit = p2 hp2 := by
     ext
@@ -772,7 +770,7 @@ private lemma epsilon_helper :
   have hz : (legendreSym (-1 : ℤ_[p]) : ℤ) = _root_.legendreSym p (-1):= by
     rw [← Int.cast_one, ← Int.cast_neg]
     refine legendreSym.intCast ?_ (-1)
-    rw [Fintype.card_congr (PadicInt.residueField (p := p)).toEquiv, ZMod.card]
+    rw [Fintype.card_congr (residueField (p := p)).toEquiv, ZMod.card]
   rw [hz]
   by_cases h₁ : _root_.legendreSym p (-1) = 1
   · rw [h₁, Units.val_eq_one]
@@ -780,7 +778,7 @@ private lemma epsilon_helper :
       ZMod.exists_sq_eq_neg_one_iff] at h₁
     refine Int.negOnePow_even (epsilon (p2 hp2)) ?_
     simp only [epsilon, Nat.reducePow, RingHom.toMonoidHom_eq_coe]
-    have : Units.map (PadicInt.toZModPow 2).toMonoidHom hp_unit.unit = 1 := by
+    have : Units.map (toZModPow 2).toMonoidHom hp_unit.unit = 1 := by
       ext
       simp only [Nat.reducePow, RingHom.toMonoidHom_eq_coe, Units.coe_map, IsUnit.unit_spec,
         MonoidHom.coe_ofClass, map_natCast, Units.val_one]
@@ -822,19 +820,19 @@ lemma odd_padic_unitPart_mul_p_unitPart_mul_p :
     have h₂: ((unitPart (Units.mk0 a ha) : ℚ_[p])) * (unitPart (Units.mk0 b hb)) =
     ↑↑(unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) := by
       simp only [unitPart, PadicInt.mkUnits_eq, Units.val_mk0]
-      rw [Padic.valuation_mul ha hb, neg_add, zpow_add₀ (Nat.cast_ne_zero.mpr (hp.out).ne_zero)]
+      rw [valuation_mul ha hb, neg_add, zpow_add₀ (Nat.cast_ne_zero.mpr (hp.out).ne_zero)]
       ring
     rw [h₂]
     have h₃ : -((unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) : ℚ_[p]) =
       ↑↑(unitPart (Units.mk0 (-(a * b)) (neg_ne_zero.mpr (mul_ne_zero ha hb)))) := by
       have hval : (-(a * b)).valuation = (a * b).valuation := by
-        rw [← neg_one_mul, Padic.valuation_mul (by norm_num) (mul_ne_zero ha hb)]
+        rw [← neg_one_mul, valuation_mul (by norm_num) (mul_ne_zero ha hb)]
         have h1 : (-1 : ℚ_[p]).valuation = 0 := by
           have : ((-1 : ℚ_[p]) ^ 2).valuation = (1 : ℚ_[p]).valuation := by norm_num
           rw [Padic.valuation_pow, Padic.valuation_one] at this
           exact two_nsmul_eq_zero.mp this
         rw [h1, zero_add]
-      simp only [unitPart, PadicInt.mkUnits_eq, Units.val_mk0, hval]
+      simp only [unitPart, mkUnits_eq, Units.val_mk0, hval]
       ring
     rw [h₃, odd_padic_unitPart_mul_p_unitPart hp2]
     · rw [h₁]
@@ -865,7 +863,7 @@ theorem odd_padic_eq :
     (hilbertSym a b : ℚ) =
       Int.negOnePow (valuation (a : ℚ_[p]) * valuation (b : ℚ_[p]) * epsilon (p2 hp2)) *
       (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) ^ (valuation (b : ℚ_[p])) *
-      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) ^ valuation (a : ℚ_[p]) := by
+      (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) ^ (valuation (a : ℚ_[p])) := by
   sorry
 
 end odd
