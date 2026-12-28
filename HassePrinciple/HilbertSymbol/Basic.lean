@@ -691,9 +691,13 @@ lemma odd_padic_unitPart_unitPart :
 --to be ```IsSquare ((residue ℤ_[p]) m)``` instead of ```IsSquare m.toZMod```. I think this is the
 --version of the lemma that we want since it matches the generalized definition of the Legendre
 --symbol that we added to Mathlib.
-private lemma isSquare_of_zmod_residue {p : ℕ} [Fact (Nat.Prime p)] (hp : p ≠ 2)
-    {m : ℤ_[p]} (hm : ¬ (p : ℤ_[p]) ∣ m) (hmod : IsSquare ((residue ℤ_[p]) m)) : IsSquare m :=
-    by sorry
+include hp2 in
+private lemma isSquare_of_zmod_residue {m : ℤ_[p]} (hm : ¬ (p : ℤ_[p]) ∣ m)
+    (hmod : IsSquare ((residue ℤ_[p]) m)) : IsSquare m := by
+  obtain ⟨n, hn⟩ := hmod
+  have hn' := congr_arg (residueField (p := p)) hn
+  simp only [map_mul] at hn'
+  exact isSquare_of_zmod hp2 hm ⟨residueField (p := p) n, hn'⟩
 
 --Note: Something weird is going on with hp2 here! It doesn't see the hypothesis ```hp2``` that is
 --outside of the lemma.
