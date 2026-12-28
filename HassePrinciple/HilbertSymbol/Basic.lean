@@ -442,11 +442,11 @@ variable (hp2 : p ≠ 2) (ha : a ≠ 0) (hb : b ≠ 0)
 noncomputable instance : Fintype (IsLocalRing.ResidueField ℤ_[p]) :=
   Fintype.ofEquiv (ZMod p) (PadicInt.residueField (p := p)).symm.toEquiv
 
-open MvPolynomial IsLocalRing
+open MvPolynomial
 
 private lemma Chevalley_helper {f : (MvPolynomial (Fin 3) (ZMod p))}
-(hf0 : eval 0 f = 0) (h₂ : p ∣ Fintype.card {x : Fin 3 → (ZMod p) // MvPolynomial.eval x f = 0}) :
-    (∃ u : Fin 3 → (ZMod p), u ≠ 0 ∧ MvPolynomial.aeval u f = 0) := by
+(hf0 : eval 0 f = 0) (h₂ : p ∣ Fintype.card {x : Fin 3 → (ZMod p) // eval x f = 0}) :
+    (∃ u : Fin 3 → (ZMod p), u ≠ 0 ∧ aeval u f = 0) := by
   let S := {x : Fin 3 → ZMod p // eval x f = 0}
   simp only [aeval_eq_eval]
   have hS_pos : 0 < Fintype.card S := Fintype.card_pos_iff.mpr ⟨⟨0, hf0⟩⟩
@@ -460,23 +460,23 @@ private lemma Chevalley_helper {f : (MvPolynomial (Fin 3) (ZMod p))}
   · simpa [aeval_def, eval_eq'] using hw
 
 private lemma Hensel_helper {g : (MvPolynomial (Fin 3) ℤ_[p])} {u : Fin 3 → (ZMod p)}
-    (h : u ≠ 0 ∧ MvPolynomial.aeval u (map (PadicInt.toZMod) g) = 0) :
+    (h : u ≠ 0 ∧ aeval u (map (PadicInt.toZMod) g) = 0) :
     (∃ v : Fin 3 → ℤ_[p], toZMod ∘ v = u ∧
-      ((eval v) g = 0 ∨ 1 ≤ valuation (MvPolynomial.aeval v g))) := by
+      ((eval v) g = 0 ∨ 1 ≤ valuation (aeval v g))) := by
   obtain ⟨h₆, h₄⟩ := h
   let y : Fin 3 → ℤ_[p] := fun i => ((u i).val : ℤ_[p])
-  have h₁: toZMod (MvPolynomial.aeval y g) = MvPolynomial.aeval u (map (PadicInt.toZMod) g) := by
+  have h₁: toZMod (aeval y g) = aeval u (map (toZMod) g) := by
     simp only [aeval_eq_eval, eval₂_comp, eval_map]
     congr 1
     aesop
   have h₂ : toZMod ∘ y = u := by aesop
-  have h₃ : ((eval y) g = 0 ∨ 1 ≤ valuation (MvPolynomial.aeval y g)) := by
+  have h₃ : ((eval y) g = 0 ∨ 1 ≤ valuation (aeval y g)) := by
     rw [or_iff_not_imp_left, ← ne_eq]
     intro hleft
-    have : (MvPolynomial.aeval u (map (PadicInt.toZMod) g)) = 0 ↔
-        1 ≤ valuation (MvPolynomial.aeval y g) := by
+    have : (aeval u (map (toZMod) g)) = 0 ↔
+        1 ≤ valuation (aeval y g) := by
       simp [← h₁, ← RingHom.mem_ker, ker_toZMod, maximalIdeal_eq_span_p,
-        ← PadicInt.mem_span_pow_iff_le_valuation _ hleft]
+        ← mem_span_pow_iff_le_valuation _ hleft]
     grind
   exact ⟨y, h₂, h₃⟩
 
@@ -490,9 +490,9 @@ private lemma val_helper {v z : ℤ_[p]} (h : 1 ≤ ↑(z - v).valuation) : toZM
 
 private lemma val_helper2 {z : ℤ_[p]} (h : (toZMod z) ≠ 0) : z.valuation = 0 := by
   have : IsUnit z := by
-    rw [PadicInt.isUnit_iff, le_antisymm_iff]
-    refine ⟨PadicInt.norm_le_one z, ?_⟩
-    rw [← not_lt, PadicInt.norm_lt_one_iff_dvd]
+    rw [isUnit_iff, le_antisymm_iff]
+    refine ⟨norm_le_one z, ?_⟩
+    rw [← not_lt, norm_lt_one_iff_dvd]
     exact fun ⟨a, ha⟩ ↦ by simp [ha] at h
   have hp_pos : (0 : ℝ) < p := Nat.cast_pos.mpr hp.out.pos
   have hp_one : (p : ℝ) ≠ 1 := Nat.cast_ne_one.mpr hp.out.ne_one
@@ -506,7 +506,7 @@ lemma odd_padic_unitPart_unitPart :
     hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[p]) (unitPart (Units.mk0 b hb)) = 1 := by
   let g : (MvPolynomial (Fin 3) ℤ_[p]) := X 0 ^ 2 - C (unitPart (Units.mk0 a ha) : ℤ_[p]) * X 1 ^ 2
     - C (unitPart (Units.mk0 b hb) : ℤ_[p]) * X 2 ^ 2
-  let gF : (MvPolynomial (Fin 3) (ZMod p)) := map (PadicInt.toZMod) g
+  let gF : (MvPolynomial (Fin 3) (ZMod p)) := map (toZMod) g
   let gQ : (MvPolynomial (Fin 3) ℚ_[p]) := map (algebraMap ℤ_[p] ℚ_[p]) g
   let gQ' : MvPolynomial (Fin 3) ℚ_[p] := X 0 ^ 2 - C (unitPart (Units.mk0 a ha) : ℚ_[p])
       * X 1 ^ 2 - C ↑↑(unitPart (Units.mk0 b hb)) * X 2 ^ 2
@@ -521,9 +521,9 @@ lemma odd_padic_unitPart_unitPart :
     refine ⟨z 0, z 1, z 2, fun h0 h1 h2 ↦ hz_ne ?_, by simpa [gQ'] using hz_eval⟩
     ext i
     fin_cases i <;> simp [h0, h1, h2]
-  have h₂ : p ∣ Fintype.card {x : Fin 3 → (ZMod p) // MvPolynomial.eval x gF = 0 } :=
+  have h₂ : p ∣ Fintype.card {x : Fin 3 → (ZMod p) // eval x gF = 0 } :=
     char_dvd_card_solutions p (Nat.lt_succ_of_le h₁)
-  have h₃ : ∃ u : Fin 3 → (ZMod p), u ≠ 0 ∧ MvPolynomial.aeval u gF = 0 := by
+  have h₃ : ∃ u : Fin 3 → (ZMod p), u ≠ 0 ∧ aeval u gF = 0 := by
     let S := {u : Fin 3 → ZMod p // eval u gF = 0}
     have hg0 : eval 0 g = 0 := by simp [g]
     have hf0 : eval 0 gF = 0 := by simp [gF, ← eval_zero, hg0]
@@ -538,7 +538,7 @@ lemma odd_padic_unitPart_unitPart :
     rw [this]
     exact hu_ne
   have h₆ : (v ii) ≠ 0 := (ne_of_apply_ne toZMod (by rwa [map_zero]))
-  have hx : ∃ x : Fin 3 → ℚ_[p], x ≠ 0 ∧ MvPolynomial.aeval x gQ = 0 := by
+  have hx : ∃ x : Fin 3 → ℚ_[p], x ≠ 0 ∧ aeval x gQ = 0 := by
     rcases h₄right with h_eval | h_hensel
     · let x : Fin 3 → ℚ_[p] := fun i => ((v i) : ℚ_[p])
       refine ⟨x, ?_, ?_⟩
@@ -547,14 +547,14 @@ lemma odd_padic_unitPart_unitPart :
       · rw [aeval_map_algebraMap]
         exact (aeval_algebraMap_eq_zero_iff ℚ_[p] v g).mpr h_eval
     · have hk : (0 : ℤ) ≤ 2 * 0 ∧ (2 : ℤ) * 0 < 1 := by tauto
-      have h₇ : (1 : ℤ) ≤ valuation (MvPolynomial.aeval v g) := by
+      have h₇ : (1 : ℤ) ≤ valuation (aeval v g) := by
         exact_mod_cast h_hensel
-      have h₈ : (valuation (MvPolynomial.aeval v (MvPolynomial.pderiv ii g))) = (0 : ℤ) := by
-        have : (-1 : ℤ_[p]).valuation = 0 := Padic.valuation_units (-1 : ℤ_[p]ˣ)
+      have h₈ : (valuation (aeval v (pderiv ii g))) = (0 : ℤ) := by
+        have : (-1 : ℤ_[p]).valuation = 0 := valuation_units (-1 : ℤ_[p]ˣ)
         have : ((unitPart (Units.mk0 a ha))).val.valuation = 0 :=
-          Padic.valuation_units (unitPart (Units.mk0 a ha))
+          valuation_units (unitPart (Units.mk0 a ha))
         have : ((unitPart (Units.mk0 b hb))).val.valuation = 0 :=
-          Padic.valuation_units (unitPart (Units.mk0 b hb))
+          valuation_units (unitPart (Units.mk0 b hb))
         have : (2 : ℤ_[p]).valuation = 0 := by
           refine val_helper2 fun hc ↦ ?_
           rw [← Nat.cast_two, map_natCast, ZMod.natCast_eq_zero_iff] at hc
