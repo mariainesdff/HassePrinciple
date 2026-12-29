@@ -502,7 +502,8 @@ private lemma val_helper2 {z : ℤ_[p]} (h : (toZMod z) ≠ 0) : z.valuation = 0
 
 include hp2 in
 /-- Given `a`, `b` in `ℚ_[p]`, the Hilbert symbol of the unit part of `a` and the
-unit part of `b` is equal to 1. -/lemma odd_padic_unitPart_unitPart :
+unit part of `b` is equal to 1. -/
+lemma odd_padic_unitPart_unitPart :
     hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[p]) (unitPart (Units.mk0 b hb)) = 1 := by
   let g : (MvPolynomial (Fin 3) ℤ_[p]) := X 0 ^ 2 - C (unitPart (Units.mk0 a ha) : ℤ_[p]) * X 1 ^ 2
     - C (unitPart (Units.mk0 b hb) : ℤ_[p]) * X 2 ^ 2
