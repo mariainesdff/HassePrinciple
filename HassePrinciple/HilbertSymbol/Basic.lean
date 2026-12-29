@@ -448,16 +448,11 @@ private lemma Chevalley_helper {f : (MvPolynomial (Fin 3) (ZMod p))}
 (hf0 : eval 0 f = 0) (h₂ : p ∣ Fintype.card {x : Fin 3 → (ZMod p) // eval x f = 0}) :
     (∃ u : Fin 3 → (ZMod p), u ≠ 0 ∧ aeval u f = 0) := by
   let S := {x : Fin 3 → ZMod p // eval x f = 0}
-  simp only [aeval_eq_eval]
   have hS_pos : 0 < Fintype.card S := Fintype.card_pos_iff.mpr ⟨⟨0, hf0⟩⟩
-  have hS_one : 1 < Fintype.card S := by
-    have hp := (Fact.out : p.Prime).one_lt
-    exact lt_of_lt_of_le hp (Nat.le_of_dvd hS_pos h₂)
+  have hS_one : 1 < Fintype.card S :=
+    lt_of_lt_of_le (Fact.out : p.Prime).one_lt (Nat.le_of_dvd hS_pos h₂)
   obtain ⟨⟨w, hw⟩, hw_ne⟩ := Fintype.exists_ne_of_one_lt_card hS_one ⟨0, hf0⟩
-  refine ⟨w, ?_, ?_⟩
-  · rintro rfl
-    exact hw_ne rfl
-  · simpa [aeval_def, eval_eq'] using hw
+  exact ⟨w, by grind, by simpa using hw⟩
 
 private lemma Hensel_helper {g : (MvPolynomial (Fin 3) ℤ_[p])} {u : Fin 3 → (ZMod p)}
     (h : u ≠ 0 ∧ aeval u (map (PadicInt.toZMod) g) = 0) :
