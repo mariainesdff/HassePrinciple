@@ -523,7 +523,8 @@ lemma val_helper2 {z : ℤ_[p]} (h : (toZMod z) ≠ 0) : z.valuation = 0 := by
   exact Eq.symm ((fun {a b} ↦ Int.negSucc_add_one_eq_neg_ofNat_iff.mp) (id (Eq.symm this)))
 
 include hp2 in
-/-- Main theorem for odd p when ```a``` and ```b``` are both p-adic units. -/
+/-- Given `a`, `b` in `ℚ_[p]`, the Hilbert symbol of the unit part of `a` and the
+unit part of `b` is equal to 1. -/
 lemma odd_padic_unitPart_unitPart :
     hilbertSym (unitPart (Units.mk0 a ha) : ℚ_[p]) (unitPart (Units.mk0 b hb)) = 1 := by
   let g : (MvPolynomial (Fin 3) ℤ_[p]) := X 0 ^ 2 - C (unitPart (Units.mk0 a ha) : ℤ_[p]) * X 1 ^ 2
@@ -700,7 +701,8 @@ private lemma isSquare_of_zmod_residue {m : ℤ_[p]} (hm : ¬ (p : ℤ_[p]) ∣ 
   exact isSquare_of_zmod hp2 hm ⟨residueField (p := p) n, hn'⟩
 
 include hp2 in
-/-- Main theorem for odd p when ```a``` has p-adic valuation 1 and ```b``` is a p-adic unit. -/
+/-- Given `a`, `b` in `ℚ_[p]`, the Hilbert symbol of the unit part of `a` times `p` and the
+unit part of `b` is equal to the Legendre symbol of `b mod p`. -/
 lemma odd_padic_unitPart_mul_p_unitPart :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[p]) * p) ((unitPart (Units.mk0 b hb))) =
       (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) := by
@@ -804,8 +806,9 @@ private lemma epsilon_helper :
       grind
     · norm_num
 
-/-- Main theorem for odd p when ```a``` and ```b``` both have p-adic valuation 1. -/
-lemma odd_padic_unitPart_mul_p_unitPart_mul_p :
+/-- Given `a`, `b` in `ℚ_[p]`, the Hilbert symbol of the unit part of `a` times `p` and the
+unit part of `b` times `p` is equal to `(-1) ^ epsilon (p)` times the Legendre symbol of `a mod p`
+times the Legendry symbol of `b mod p`. -/lemma odd_padic_unitPart_mul_p_unitPart_mul_p :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[p]) * p) ((unitPart (Units.mk0 b hb)) * p) =
       Int.negOnePow (epsilon (p2 hp2)) * (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) *
       (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) := by
