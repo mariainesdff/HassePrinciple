@@ -619,21 +619,167 @@ lemma odd_padic_unitPart_unitPart :
   rw [hgQ] at hz_ev
   exact ⟨z, hz_ne, hz_ev⟩
 
+--Note: this is very similiar to ```isSquare_of_zmod``` in the Lemmas file but I need the hypothesis
+--to be ```IsSquare ((residue ℤ_[p]) m)``` instead of ```IsSquare m.toZMod```. I think this is the
+--version of the lemma that we want since it matches the generalized definition of the Legendre
+--symbol that we added to Mathlib.
+include hp2 in
+private lemma isSquare_of_zmod_residue {m : ℤ_[p]} (hm : ¬ (p : ℤ_[p]) ∣ m)
+    (hmod : IsSquare ((residue ℤ_[p]) m)) : IsSquare m := by
+  obtain ⟨n, hn⟩ := hmod
+  have hn' := congr_arg (residueField (p := p)) hn
+  simp only [map_mul] at hn'
+  exact isSquare_of_zmod hp2 hm ⟨residueField (p := p) n, hn'⟩
+
+include hp2 in
 /-- Given `a`, `b` in `ℚ_[p]`, the Hilbert symbol of the unit part of `a` times `p` and the
 unit part of `b` is equal to the Legendre symbol of `b mod p`. -/
 lemma odd_padic_unitPart_mul_p_unitPart :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[p]) * p) ((unitPart (Units.mk0 b hb))) =
       (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) := by
-  sorry
+  have hp_ne : (p : ℚ_[p]) ≠ 0 := Nat.cast_ne_zero.mpr (Ne.symm (NeZero.ne' _))
+  rw [left_mul_eq_of_eq_one (odd_padic_unitPart_unitPart hp2 ha hb),
+    odd_padic_unitPart_unitPart hp2 ha hb, Int.one_mul]
+  by_cases h₁ : legendreSym ((unitPart (Units.mk0 b hb)) : ℤ_[p]) = 1
+  · have h_sq : IsSquare ((unitPart (Units.mk0 b hb)) : ℤ_[p]ˣ) := by
+      refine Units.isSquare_coe_iff.mp ?_
+      rw [IsLocalRing.legendreSym.eq_one_iff (Units.isUnit (unitPart (Units.mk0 b hb)))] at h₁
+      exact isSquare_of_zmod_residue hp2
+        (Irreducible.not_dvd_unit (unitPart (Units.mk0 b hb)) irreducible_p) h₁
+    have : hilbertSym (p : ℚ_[p]) (unitPart (Units.mk0 b hb) : ℚ_[p]) = 1 := by
+      obtain ⟨c, hc⟩ := h_sq
+      simp only [hc, ← pow_two]
+      exact eq_one_of_right_square hp_ne (coe_ne_zero.mpr (Ne.symm (NeZero.ne' (c : ℤ_[p]))))
+    rw [h₁, this]
+  · have h₂ : legendreSym ((unitPart (Units.mk0 b hb)) : ℤ_[p]) = -1 :=
+      (IsLocalRing.legendreSym.eq_neg_one_iff_not_one
+        (Units.isUnit (unitPart (Units.mk0 b hb)))).mpr h₁
+    have : hilbertSym (p : ℚ_[p]) (unitPart (Units.mk0 b hb) : ℚ_[p]) = -1 := by
+      contrapose h₂
+      have : ↑↑(unitPart (Units.mk0 b hb)) ≠ (0 : ℚ_[p]) := coe_ne_zero.mpr (by simp)
+      simp only [Int.reduceNeg, ← eq_one_iff_ne_neg_one hp_ne this] at h₂
+      simp only [Int.reduceNeg, Units.isUnit, IsLocalRing.legendreSym.eq_neg_one_iff_not_one,
+        Decidable.not_not]
+      refine (IsLocalRing.legendreSym.eq_one_iff (Units.isUnit (unitPart (Units.mk0 b hb)))).mpr
+        (IsSquare.map (residue ℤ_[p]) (Units.isSquare_coe_iff.mpr ?_))
+      rw [eq_one_iff_exists_solution (Nat.cast_ne_zero.mpr fun a ↦ hp_ne (congrArg Nat.cast a))
+        (by simp)] at h₂
+      have ⟨z, x, y, hy_unit, hz_eq⟩ : ∃ z x y : ℤ_[p], IsUnit y ∧ z ^ 2 - ↑p * x ^ 2
+        - ↑↑(unitPart (Units.mk0 b hb)) * y ^ 2 = 0 := by
+        obtain ⟨z, x, y, h₂_ne, h₂_sol⟩ := h₂
+        obtain ⟨r, s, t, hr⟩ := exists_nontrivial_units_zero (by grind only) h₂_sol
+        exact ⟨(r : ℤ_[p]), t, (s : ℤ_[p]), Units.isUnit s, hr⟩
+      have ⟨z, x, y, hy_unit, hthis⟩ : ∃ w u v : ℤ_[p], (IsUnit v) ∧ (toZMod w) ^ 2 -
+        toZMod (↑↑(unitPart (Units.mk0 b hb))) * (toZMod v) ^ 2 = 0 := by
+        have h_mod := congr_arg toZMod hz_eq
+        simp only [map_sub, map_mul, map_pow, map_zero, map_natCast, CharP.cast_eq_zero,
+          zero_mul, sub_zero] at h_mod
+        exact ⟨z, x, y, ((IsUnit.mem_submonoid_iff y).mp hy_unit), h_mod⟩
+      have : toZMod (↑↑(unitPart (Units.mk0 b hb))) = ((toZMod z) * (toZMod (y))⁻¹) ^ 2 := by
+        refine (ZMod.inv_mul_eq_one_of_isUnit (RingHom.isUnit_map toZMod
+          (Units.isUnit (unitPart (Units.mk0 b hb)))) ((toZMod z * (toZMod y)⁻¹) ^ 2)).mp
+          ((ZMod.inv_mul_eq_one_of_isUnit (RingHom.isUnit_map toZMod (Units.isUnit
+          (unitPart (Units.mk0 b hb)))) ((toZMod z * (toZMod y)⁻¹) ^ 2)).mpr ?_)
+        · have hy : toZMod y ≠ 0 := by
+            have : IsUnit y := (IsUnit.mem_submonoid_iff y).mp hy_unit
+            exact (this.map PadicInt.toZMod).ne_zero
+          grind
+      set r := (toZMod z) * (toZMod (y))⁻¹
+      have h_sqr : IsSquare (↑(unitPart (Units.mk0 b hb)) : ℤ_[p]).toZMod := by
+        rw [this]
+        exact IsSquare.sq r
+      exact Units.isSquare_coe_iff.mp (isSquare_of_zmod hp2 (Irreducible.not_dvd_unit
+        (unitPart (Units.mk0 b hb)) irreducible_p) h_sqr)
+    grind
+
+private lemma epsilon_helper :
+    (Int.negOnePow (epsilon (p2 hp2))) = (legendreSym (-1 : ℤ_[p]) : ℤ) := by
+  have hp_unit : IsUnit (p : ℤ_[2]) := by
+    rw [isUnit_iff, PadicInt.norm_natCast_eq_one_iff]
+    exact Nat.coprime_two_left.mpr (hp.out.odd_of_ne_two hp2)
+  have h_eq : hp_unit.unit = p2 hp2 := by
+    ext
+    simp [p2]
+  have hz : (legendreSym (-1 : ℤ_[p]) : ℤ) = _root_.legendreSym p (-1):= by
+    rw [← Int.cast_one, ← Int.cast_neg]
+    refine legendreSym.intCast ?_ (-1)
+    rw [Fintype.card_congr (residueField (p := p)).toEquiv, ZMod.card]
+  rw [hz]
+  by_cases h₁ : _root_.legendreSym p (-1) = 1
+  · rw [h₁, Units.val_eq_one]
+    rw [legendreSym.eq_one_iff _ (by simp), Int.cast_neg, Int.cast_one,
+      ZMod.exists_sq_eq_neg_one_iff] at h₁
+    refine Int.negOnePow_even (epsilon (p2 hp2)) ?_
+    simp only [epsilon, Nat.reducePow, RingHom.toMonoidHom_eq_coe]
+    have : Units.map (toZModPow 2).toMonoidHom hp_unit.unit = 1 := by
+      ext
+      simp only [Nat.reducePow, RingHom.toMonoidHom_eq_coe, Units.coe_map, IsUnit.unit_spec,
+        MonoidHom.coe_ofClass, map_natCast, Units.val_one]
+      change (p : ZMod 4) = ((1 : ℕ) : ZMod 4)
+      rw [ZMod.natCast_eq_natCast_iff']
+      grind [Nat.odd_iff.mp (hp.out.odd_of_ne_two hp2)]
+    simp [← this, ← h_eq]
+  · rw [← legendreSym.eq_neg_one_iff_not_one _ (by grind)] at h₁
+    rw [h₁, Units.val_eq_neg_one]
+    rw [legendreSym.eq_neg_one_iff, Int.cast_neg, Int.cast_one,
+      ZMod.exists_sq_eq_neg_one_iff.not, not_ne_iff] at h₁
+    refine (Int.negOnePow_eq_neg_one_iff (epsilon (p2 hp2))).mpr ?_
+    simp only [epsilon, Nat.reducePow, RingHom.toMonoidHom_eq_coe]
+    have : Units.map (toZModPow 2).toMonoidHom hp_unit.unit = (3 : ZMod 4) := by
+      simp only [Nat.reducePow, RingHom.toMonoidHom_eq_coe, Units.coe_map, IsUnit.unit_spec,
+        MonoidHom.coe_ofClass, map_natCast]
+      change (p : ZMod 4) = ((3 : ℕ) : ZMod 4)
+      rw [ZMod.natCast_eq_natCast_iff']
+      omega
+    split_ifs with h₂
+    · rw [← h_eq, Units.ext_iff] at h₂
+      norm_num at this h₂
+      grind
+    · norm_num
 
 /-- Given `a`, `b` in `ℚ_[p]`, the Hilbert symbol of the unit part of `a` times `p` and the
-unit part of `b` times `p` is equal to `(-1) ^ epsilon (p)` times the Legendre symbol of `a mod p`
+unit part of `b` times `p` is equal to `(-1) ^ ε(p)` times the Legendre symbol of `a mod p`
 times the Legendry symbol of `b mod p`. -/
 lemma odd_padic_unitPart_mul_p_unitPart_mul_p :
     hilbertSym ((unitPart (Units.mk0 a ha) : ℚ_[p]) * p) ((unitPart (Units.mk0 b hb)) * p) =
       Int.negOnePow (epsilon (p2 hp2)) * (legendreSym (unitPart (Units.mk0 a ha) : ℤ_[p])) *
       (legendreSym (unitPart (Units.mk0 b hb) : ℤ_[p])) := by
-  sorry
+  have h₁ := epsilon_helper hp2
+  rw [← right_neg_mul,
+    show -((unitPart (Units.mk0 a ha) : ℚ_[p]) * p * ((unitPart (Units.mk0 b hb)) * p)) =
+      (-((unitPart (Units.mk0 a ha))) * (unitPart (Units.mk0 b hb)) * p ^ 2) by grind,
+      mul_right_square_eq (by simp [Ne.symm (NeZero.ne' p)])]
+  have h₂: ((unitPart (Units.mk0 a ha) : ℚ_[p])) * (unitPart (Units.mk0 b hb)) =
+  ↑↑(unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) := by
+    simp only [unitPart, mkUnits_eq, Units.val_mk0]
+    rw [valuation_mul ha hb, neg_add, zpow_add₀ (Nat.cast_ne_zero.mpr (hp.out).ne_zero)]
+    ring
+  have h₃ : -((unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) : ℚ_[p]) =
+    ↑↑(unitPart (Units.mk0 (-(a * b)) (neg_ne_zero.mpr (mul_ne_zero ha hb)))) := by
+    have hval : (-(a * b)).valuation = (a * b).valuation := by
+      have h1 : (-1 : ℚ_[p]).valuation = 0 := by
+        have : ((-1 : ℚ_[p]) ^ 2).valuation = (1 : ℚ_[p]).valuation := by norm_num
+        rw [Padic.valuation_pow, Padic.valuation_one] at this
+        exact two_nsmul_eq_zero.mp this
+      rw [← neg_one_mul, valuation_mul (by norm_num) (mul_ne_zero ha hb), h1, zero_add]
+    simp only [unitPart, mkUnits_eq, Units.val_mk0, hval]
+    ring
+  rw [neg_mul, h₂, h₃, odd_padic_unitPart_mul_p_unitPart hp2 ha]
+  · have : -((unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) : ℤ_[p]) =
+      ↑(unitPart (Units.mk0 (-(a * b)) (neg_ne_zero.mpr (mul_ne_zero ha hb)))) := by
+      ext
+      rw [PadicInt.coe_neg]
+      exact h₃
+    have : ((unitPart (Units.mk0 a ha) : ℤ_[p])) * (unitPart (Units.mk0 b hb)) =
+      ↑(unitPart (Units.mk0 (a * b) (mul_ne_zero ha hb))) := by
+      dsimp [unitPart, mkUnits]
+      ring_nf
+      exact PadicInt.ext_iff.mpr h₂
+    have : -((unitPart (Units.mk0 a ha) : ℤ_[p]) * (unitPart (Units.mk0 b hb))) =
+        ((-1 : ℤ_[p]) * (unitPart (Units.mk0 a ha) : ℤ_[p]) * (unitPart (Units.mk0 b hb))) := by
+      grind only
+    grind
+
 
 --reduce to (a, b) = (u_a * p ^ (v_p(a) mod 2), u_b * p ^ (v_p(b) mod 2))
 private lemma hilbert_sym_reduce_modtwo :
@@ -651,7 +797,9 @@ private lemma hilbert_sym_reduce_modtwo :
   rw_mod_cast [h1, h2, ← mul_assoc, mul_left_square_eq h1₀, ← mul_assoc, mul_right_square_eq h2₀]
 
 
--- Main theorem odd_padic_eq with % 2 for valuation statements.
+/-- If p is an odd prime and a, b are nonzero in ℚ_[p], then the Hilbert symbol (a, b)ₚ equals
+(-1) ^ (v(a) % 2 * v(b) % 2) * ε(p) times the product of the Legendre symbol of the unit part of
+a to v(b) % 2 times the Legendre symbol of the unit part of b to v(a) % 2. -/
 private lemma odd_padic_eq_valuations_modtwo :
     (hilbertSym a b : ℚ) =
       Int.negOnePow ((valuation (a : ℚ_[p]) % 2) * (valuation (b : ℚ_[p]) % 2) * epsilon (p2 hp2)) *
@@ -662,9 +810,9 @@ private lemma odd_padic_eq_valuations_modtwo :
   · by_cases hb' : b.valuation % 2 = 0
     · simp [ha', hb', odd_padic_unitPart_unitPart hp2 ha hb]
     · rw [comm]
-      simp [ha', Int.emod_two_ne_zero.mp hb', epsilon, odd_padic_unitPart_mul_p_unitPart]
+      simp [ha', Int.emod_two_ne_zero.mp hb', epsilon, odd_padic_unitPart_mul_p_unitPart hp2 hb ha]
   · by_cases hb' : b.valuation % 2 = 0
-    · simp [hb', Int.emod_two_ne_zero.mp ha', epsilon, odd_padic_unitPart_mul_p_unitPart]
+    · simp [hb', Int.emod_two_ne_zero.mp ha', epsilon, odd_padic_unitPart_mul_p_unitPart hp2 ha hb]
     · simp only [Int.emod_two_ne_zero.mp ha', Int.emod_two_ne_zero.mp hb']
       rw [Int.one_mul, zpow_one, odd_padic_unitPart_mul_p_unitPart_mul_p hp2 ha hb, zpow_one,
       zpow_one, Int.one_mul]
